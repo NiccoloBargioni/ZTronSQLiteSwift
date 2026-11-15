@@ -71,6 +71,7 @@
       - [Creating Indexes](#creating-indexes)
       - [Dropping Indexes](#dropping-indexes)
     - [Describing a Schema at Run Time](#describing-a-schema-at-run-time)
+    - [Triggers](#triggers)
     - [Migrations and Schema Versioning](#migrations-and-schema-versioning)
   - [Custom Types](#custom-types)
     - [Date-Time Values](#date-time-values)
@@ -1855,6 +1856,51 @@ let copied = try db.run(Table("new__GALLERY").insert(columns: [name, position], 
 These functions build statements and do not check the version of SQLite
 that runs them: `RENAME COLUMN` needs SQLite 3.25, generated columns 3.31,
 `DROP COLUMN` 3.35 and `STRICT` tables 3.37.
+
+### Triggers
+
+We can build [`CREATE TRIGGER`
+statements](https://www.sqlite.org/lang_createtrigger.html) by calling the
+`createTrigger` function on a `Table` with a name, a timing (`.before` or
+`.after`), an event (`.insert`, `.delete`, `.update()` or
+`.update(of: [column])`) and a body of statements. The optional `when`
+condition and the statements of the body can refer to the row that fired the
+trigger through `NEW[column]` and `OLD[column]`. In the body, `raise` builds a
+call of the `RAISE` function, on its own or as a branch of a
+[`caseWhen`](#conditional-expressions), and `raiseWhen` builds a
+`SELECT RAISE(…) WHERE …` statement, which needs no table. A trigger on a
+`View` is created with `createTrigger(_:insteadOf:)`, and the `dropTrigger`
+function builds the `DROP TRIGGER` statement. A `CREATE TRIGGER` statement
+cannot have parameters, so SQLite.swift writes every value into it as a quoted
+literal.
+
+```swift
+let labels = Table("LABEL")
+let media = Table("VISUAL_MEDIA")
+let image = Expression<String>("image")
+let name = Expression<String>("name")
+let type = Expression<String>("type")
+
+try db.run(labels.createTrigger("forbid_label_on_video", ifNotExists: true, .before, .insert,
+                                when: media.filter(type == "video" && name == NEW[image]).exists) {
+    raise(.abort, "cannot attach a label to a video")
+})
+// CREATE TRIGGER IF NOT EXISTS "forbid_label_on_video" BEFORE INSERT ON "LABEL" FOR EACH ROW
+//   WHEN EXISTS (SELECT * FROM "VISUAL_MEDIA" WHERE (("type" = 'video') AND ("name" = "NEW"."image")))
+//   BEGIN SELECT RAISE(ABORT, 'cannot attach a label to a video'); END
+
+try db.run(galleries.createTrigger("cascade_master_delete", .after, .delete) {
+    galleries.filter(RowValue(name, tool).in(subgalleries.select(slave, tool).filter(master == OLD[name]))).delete()
+    subgalleries.filter(master == OLD[name]).delete()
+})
+// CREATE TRIGGER "cascade_master_delete" AFTER DELETE ON "GALLERY" FOR EACH ROW BEGIN
+//   DELETE FROM "GALLERY" WHERE (("name", "tool") IN (SELECT "slave", "tool" FROM "HAS_SUBGALLERY" WHERE ("master" = "OLD"."name")));
+//   DELETE FROM "HAS_SUBGALLERY" WHERE ("master" = "OLD"."name");
+//   END
+
+try db.run(labels.dropTrigger("forbid_label_on_video", ifExists: true))
+// DROP TRIGGER IF EXISTS "forbid_label_on_video"
+```
 
 ### Migrations and Schema Versioning
 

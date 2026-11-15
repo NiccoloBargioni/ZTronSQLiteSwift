@@ -637,6 +637,145 @@ extension SimpleCaseBuilder where T: _OptionalType, T.WrappedType: Value {
 
 }
 
+// MARK: - CASE … THEN RAISE(…)
+
+/// Builds a searched `CASE` expression whose branches have no value, as a call
+/// of `raise` has none. In a trigger body the finished expression is the
+/// statement `SELECT CASE … END`.
+///
+///     caseWhen(NEW[position] < 0, then: raise(.abort, "position must not be negative")).end
+///     // CASE WHEN ("NEW"."position" < 0) THEN RAISE(ABORT, 'position must not be negative') END
+///
+/// - Parameters:
+///
+///   - condition: The condition of the first branch.
+///
+///   - then: The expression that is evaluated when `condition` holds.
+///
+/// - Returns: A builder that takes further branches with `when(_:then:)` and
+///   is finished with `else(_:)` or `end`.
+public func caseWhen(_ condition: Expression<Bool>, then: Expression<Void>) -> CaseBuilder<Void> {
+    CaseBuilder(condition, then)
+}
+
+/// Builds a searched `CASE` expression whose branches have no value, as a call
+/// of `raise` has none. In a trigger body the finished expression is the
+/// statement `SELECT CASE … END`.
+///
+/// - Parameters:
+///
+///   - condition: The condition of the first branch.
+///
+///   - then: The expression that is evaluated when `condition` holds.
+///
+/// - Returns: A builder that takes further branches with `when(_:then:)` and
+///   is finished with `else(_:)` or `end`.
+public func caseWhen(_ condition: Expression<Bool?>, then: Expression<Void>) -> CaseBuilder<Void> {
+    CaseBuilder(condition, then)
+}
+
+extension CaseBuilder where T == Void {
+
+    /// Adds a `WHEN condition THEN expression` branch.
+    ///
+    /// - Parameters:
+    ///
+    ///   - condition: The condition of the branch.
+    ///
+    ///   - then: The expression that is evaluated when `condition` is the
+    ///     first one to hold.
+    ///
+    /// - Returns: A copy of the builder with the branch added.
+    public func when(_ condition: Expression<Bool>, then: Expression<Void>) -> CaseBuilder<Void> {
+        adding(condition, then)
+    }
+
+    /// Adds a `WHEN condition THEN expression` branch.
+    ///
+    /// - Parameters:
+    ///
+    ///   - condition: The condition of the branch.
+    ///
+    ///   - then: The expression that is evaluated when `condition` is the
+    ///     first one to hold.
+    ///
+    /// - Returns: A copy of the builder with the branch added.
+    public func when(_ condition: Expression<Bool?>, then: Expression<Void>) -> CaseBuilder<Void> {
+        adding(condition, then)
+    }
+
+    /// Finishes the expression with an `ELSE` branch.
+    ///
+    /// - Parameter expression: The expression that is evaluated when no
+    ///   condition holds.
+    ///
+    /// - Returns: The `CASE` expression.
+    public func `else`(_ expression: Expression<Void>) -> Expression<Void> {
+        clauses.expression(else: expression)
+    }
+
+    /// Finishes the expression without an `ELSE` branch.
+    public var end: Expression<Void> {
+        clauses.expression()
+    }
+
+}
+
+extension SimpleCaseBuilder where T == Never {
+
+    /// Adds the first `WHEN value THEN expression` branch, for an expression
+    /// that has no value, as a call of `raise` has none.
+    ///
+    ///     `case`(NEW[type]).when("video", then: raise(.abort, "cannot attach a label to a video")).end
+    ///     // CASE "NEW"."type" WHEN 'video' THEN RAISE(ABORT, 'cannot attach a label to a video') END
+    ///
+    /// - Parameters:
+    ///
+    ///   - value: The value the operand is compared with.
+    ///
+    ///   - then: The expression that is evaluated when the operand equals
+    ///     `value`.
+    ///
+    /// - Returns: A builder with the branch added.
+    public func when(_ value: E, then: Expression<Void>) -> SimpleCaseBuilder<E, Void> {
+        adding(value, then)
+    }
+
+}
+
+extension SimpleCaseBuilder where T == Void {
+
+    /// Adds a `WHEN value THEN expression` branch.
+    ///
+    /// - Parameters:
+    ///
+    ///   - value: The value the operand is compared with.
+    ///
+    ///   - then: The expression that is evaluated when `value` is the first
+    ///     one the operand equals.
+    ///
+    /// - Returns: A copy of the builder with the branch added.
+    public func when(_ value: E, then: Expression<Void>) -> SimpleCaseBuilder<E, Void> {
+        adding(value, then)
+    }
+
+    /// Finishes the expression with an `ELSE` branch.
+    ///
+    /// - Parameter expression: The expression that is evaluated when the
+    ///   operand equals no value.
+    ///
+    /// - Returns: The `CASE` expression.
+    public func `else`(_ expression: Expression<Void>) -> Expression<Void> {
+        clauses.expression(else: expression)
+    }
+
+    /// Finishes the expression without an `ELSE` branch.
+    public var end: Expression<Void> {
+        clauses.expression()
+    }
+
+}
+
 // MARK: - iif
 
 /// Builds an expression that calls the `iif` function, a two-way `CASE`.

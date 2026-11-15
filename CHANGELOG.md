@@ -8,6 +8,7 @@ Unreleased (ztron fork)
 * Add `Connection.legacyAlterTable`, `isInTransaction`, `foreignKeyViolations(table:)` and `isComplete(_:)`, `Statement.parameterCount`, and a public `SQLiteVersion` initializer
 * Add `WindowSpec` and `WindowFrame` (`PARTITION BY`, frames) to the window functions, and `over(_:)` to turn an aggregate into a window function
 * Add `Connection.legacyAlterTable`, `isInTransaction`, `foreignKeyViolations(table:)` and `isComplete(_:)`, `Statement.parameterCount`, and a public `SQLiteVersion` initializer
+* Add `createTrigger` and `dropTrigger` builders, with `NEW`, `OLD`, `raise` and `raiseWhen` for trigger bodies
 
 0.17.0 (20-10-2026), [diff][diff-0.17.0]
 ========================================

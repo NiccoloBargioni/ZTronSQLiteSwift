@@ -184,6 +184,49 @@ class CaseExpressionTests: XCTestCase {
         XCTAssertEqual(["a", "1", "b", "2", "3"], expression.bindings.map { "\($0!)" })
     }
 
+    // MARK: - CASE … THEN RAISE(…)
+
+    func test_caseWhen_withRaise_buildsExpressionWithoutValue() {
+        let check: SQLite.Expression<Void> = caseWhen(NEW[int] < 0, then: raise(.abort, "negative")).end
+        assertSQL("CASE WHEN (\"NEW\".\"int\" < 0) THEN RAISE(ABORT, 'negative') END", check)
+
+        let checks: SQLite.Expression<Void> = caseWhen(NEW[intOptional] < 0, then: raise(.abort, "negative"))
+            .when(NEW[int] > 9, then: raise(.fail, "too large"))
+            .when(NEW[intOptional] > 99, then: raise(.rollback, "far too large"))
+            .else(raise(.ignore))
+        assertSQL(
+            "CASE WHEN (\"NEW\".\"intOptional\" < 0) THEN RAISE(ABORT, 'negative') " +
+            "WHEN (\"NEW\".\"int\" > 9) THEN RAISE(FAIL, 'too large') " +
+            "WHEN (\"NEW\".\"intOptional\" > 99) THEN RAISE(ROLLBACK, 'far too large') ELSE RAISE(IGNORE) END",
+            checks
+        )
+    }
+
+    func test_case_withRaise_buildsExpressionWithoutValue() {
+        let check: SQLite.Expression<Void> = `case`(NEW[string]).when("video", then: raise(.abort, "no videos")).end
+        assertSQL("CASE \"NEW\".\"string\" WHEN 'video' THEN RAISE(ABORT, 'no videos') END", check)
+
+        let checks: SQLite.Expression<Void> = `case`(NEW[string])
+            .when("video", then: raise(.abort, "no videos"))
+            .when("audio", then: raise(.fail, "no audio"))
+            .else(raise(.ignore))
+        assertSQL(
+            "CASE \"NEW\".\"string\" WHEN 'video' THEN RAISE(ABORT, 'no videos') " +
+            "WHEN 'audio' THEN RAISE(FAIL, 'no audio') ELSE RAISE(IGNORE) END",
+            checks
+        )
+    }
+
+    func test_caseWhen_withRaise_interleavesBindingsOfConditionsAndMessages() {
+        let check = caseWhen(NEW[int] < 0, then: raise(.abort, "negative")).when(NEW[int] > 9, then: raise(.abort, "large")).end
+
+        XCTAssertEqual(
+            "CASE WHEN (\"NEW\".\"int\" < ?) THEN RAISE(ABORT, ?) WHEN (\"NEW\".\"int\" > ?) THEN RAISE(ABORT, ?) END",
+            check.template
+        )
+        XCTAssertEqual(["0", "negative", "9", "large"], check.bindings.map { "\($0!)" })
+    }
+
     // MARK: - iif
 
     func test_iif_buildsExpressionWithIifFunction() {
