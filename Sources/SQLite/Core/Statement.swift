@@ -54,6 +54,21 @@ public final class Statement {
         String(cString: sqlite3_column_name(handle, $0))
     }
 
+    // "This routine actually returns the index of the largest (rightmost)
+    // parameter. For all forms except ?NNN, this will correspond to the number of
+    // unique parameters. If parameters of the ?NNN form are used, there may be
+    // gaps in the list."
+    //
+    // https://sqlite.org/c3ref/bind_parameter_count.html
+    /// The number of parameters the statement expects.
+    ///
+    /// `bind(_:)` with a list of values traps when the list has a different
+    /// length, so a caller that takes SQL and bindings from data it does not
+    /// control can compare the two first.
+    public var parameterCount: Int {
+        Int(sqlite3_bind_parameter_count(handle))
+    }
+
     /// A cursor pointing to the current row.
     public lazy var row: Cursor = Cursor(self)
 

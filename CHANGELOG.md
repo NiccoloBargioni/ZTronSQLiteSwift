@@ -6,6 +6,7 @@ Unreleased (ztron fork)
 * Add `RowValue` for row value comparisons and `IN` checks against multi-column subqueries
 * Add `Connection.legacyAlterTable`, `isInTransaction`, `foreignKeyViolations(table:)` and `isComplete(_:)`, `Statement.parameterCount`, and a public `SQLiteVersion` initializer
 * Add `WindowSpec` and `WindowFrame` (`PARTITION BY`, frames) to the window functions, and `over(_:)` to turn an aggregate into a window function
+* Add `Connection.legacyAlterTable`, `isInTransaction`, `foreignKeyViolations(table:)` and `isComplete(_:)`, `Statement.parameterCount`, and a public `SQLiteVersion` initializer
 
 0.17.0 (20-10-2026), [diff][diff-0.17.0]
 ========================================

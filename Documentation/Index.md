@@ -95,6 +95,7 @@
   - [Full-text Search](#full-text-search)
     - [FTS5](#fts5)
   - [Executing Arbitrary SQL](#executing-arbitrary-sql)
+    - [Inspecting Statements and Connection State](#inspecting-statements-and-connection-state)
   - [Online Database Backup](#online-database-backup)
   - [Attaching and detaching databases](#attaching-and-detaching-databases)
   - [Logging](#logging)
@@ -2475,6 +2476,68 @@ using the following functions.
     ```swift
     let stmt = try db.prepare("SELECT count (*) FROM users")
     let count = try stmt.scalar() as! Int64
+    ```
+
+### Inspecting Statements and Connection State
+
+Tools that run SQL they did not write themselves, such as schema migration
+tools, can inspect a statement and the state of a connection before acting.
+
+  - `Statement.parameterCount` is the number of parameters a prepared
+    statement expects. `bind` traps when it is given a different number of
+    values, so compare the two first when SQL and bindings come from data.
+
+    ```swift
+    let stmt = try db.prepare("INSERT INTO users (email, age) VALUES (?, ?)")
+    stmt.parameterCount // 2
+    ```
+
+  - `Connection.isComplete` tells whether SQL text ends with a complete
+    statement, which is what splitting a script into statements needs. A
+    `CREATE TRIGGER` statement is complete only after the `END;` of its body.
+
+    ```swift
+    Connection.isComplete("SELECT 1;")  // true
+    Connection.isComplete("SELECT ';'") // false
+    ```
+
+  - `isInTransaction` is `true` while a transaction or a savepoint is open.
+
+    ```swift
+    try db.transaction {
+        db.isInTransaction // true
+    }
+    ```
+
+  - `legacyAlterTable` mirrors
+    [`PRAGMA legacy_alter_table`](https://sqlite.org/pragma.html#pragma_legacy_alter_table).
+    While it is off, renaming a table also rewrites the references that views
+    and triggers make to it. The default depends on how SQLite was built
+    (Apple’s system SQLite switches it on), so set it explicitly.
+
+    ```swift
+    db.legacyAlterTable = false
+    ```
+
+  - `foreignKeyViolations` runs
+    [`PRAGMA foreign_key_check`](https://sqlite.org/pragma.html#pragma_foreign_key_check),
+    for one table or for the whole database, and returns every violation with
+    its table, its row id (`nil` for a `WITHOUT ROWID` table), the table it
+    refers to, and the index of the violated foreign key.
+
+    ```swift
+    for violation in try db.foreignKeyViolations(table: "albums") {
+        print(violation) // albums [7] => labels (foreign key 0)
+    }
+    ```
+
+  - `SQLiteVersion(major:minor:point:)` creates a version to compare
+    `sqliteVersion` with.
+
+    ```swift
+    if db.sqliteVersion >= SQLiteVersion(major: 3, minor: 35) {
+        // ALTER TABLE … DROP COLUMN is available
+    }
     ```
 
 ## Online Database Backup
