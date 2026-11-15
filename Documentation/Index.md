@@ -81,6 +81,7 @@
   - [Other Operators](#other-operators)
           - [Other Infix Operators](#other-infix-operators)
           - [Other Prefix Operators](#other-prefix-operators)
+  - [Conditional Expressions](#conditional-expressions)
   - [Core SQLite Functions](#core-sqlite-functions)
     - [Formatting with printf](#formatting-with-printf)
   - [Aggregate SQLite Functions](#aggregate-sqlite-functions)
@@ -1972,6 +1973,60 @@ arithmetic, bitwise operations, and concatenation.
 | ----- | ------------------ | ------ |
 | `~`   | `Int -> Int`       | `~`    |
 | `-`   | `Number -> Number` | `-`    |
+
+
+## Conditional Expressions
+
+We can build a [`CASE`
+expression](https://www.sqlite.org/lang_expr.html#case) by starting with
+`caseWhen`, chaining a `when` for each further branch and finishing with
+`else`.
+
+```swift
+let age = Expression<Int>("age")
+
+caseWhen(age < 13, then: "child").when(age < 20, then: "teenager").else("adult")
+// CASE WHEN ("age" < 13) THEN 'child' WHEN ("age" < 20) THEN 'teenager' ELSE 'adult' END
+```
+
+The result is an expression like any other: it can be selected, filtered on,
+or assigned by a [setter](#setters).
+
+```swift
+let isActive = Expression<Bool>("isActive")
+
+try db.run(users.update(isActive <- caseWhen(isActive, then: false).else(true)))
+// UPDATE "users" SET "isActive" = CASE WHEN "isActive" THEN 0 ELSE 1 END
+```
+
+A `CASE` without an `ELSE` branch is finished with `end`. It evaluates to
+`NULL` when no condition holds, so its type is optional. The same happens as
+soon as one branch is an optional expression.
+
+```swift
+caseWhen(age < 13, then: "child").end
+// CASE WHEN ("age" < 13) THEN 'child' END -> Expression<String?>
+```
+
+The simple form, which compares one operand with a value per branch, starts
+with the `case` function (written in backticks, because `case` is a Swift
+keyword).
+
+```swift
+let type = Expression<String>("type")
+
+`case`(type).when("image", then: 1).when("video", then: 2).else(0)
+// CASE "type" WHEN 'image' THEN 1 WHEN 'video' THEN 2 ELSE 0 END
+```
+
+For a single condition there is also the
+[`iif`](https://www.sqlite.org/lang_corefunc.html#iif) function, which
+requires SQLite 3.32.0 or later.
+
+```swift
+iif(age > 17, "adult", "minor")
+// iif(("age" > 17), 'adult', 'minor')
+```
 
 
 ## Core SQLite Functions
