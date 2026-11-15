@@ -87,6 +87,7 @@
     - [Formatting with printf](#formatting-with-printf)
   - [Aggregate SQLite Functions](#aggregate-sqlite-functions)
   - [Window SQLite Functions](#window-sqlite-functions)
+    - [Window Specifications](#window-specifications)
   - [Date and Time functions](#date-and-time-functions)
   - [Custom SQL Functions](#custom-sql-functions)
   - [Custom Aggregations](#custom-aggregations)
@@ -2107,7 +2108,75 @@ surfaced in and type-audited for SQLite.swift.
 ## Window SQLite Functions
 
 Most of SQLite's [window functions](https://www.sqlite.org/windowfunctions.html) have been
-surfaced in and type-audited for SQLite.swift. Currently only `OVER (ORDER BY ...)` windowing is possible. 
+surfaced in and type-audited for SQLite.swift. Each of them takes either a single ordering
+expression, which builds `OVER (ORDER BY ...)`, or a [window specification](#window-specifications).
+
+```swift
+let position = Expression<Int>("position")
+
+rowNumber(position.desc)
+// row_number() OVER (ORDER BY "position" DESC)
+```
+
+### Window Specifications
+
+A `WindowSpec` describes what an `OVER` clause holds between its parentheses:
+the expressions that partition the rows, the order of the rows within a
+partition, and the frame of rows around the current row. All three are
+optional.
+
+```swift
+let gallery = Expression<String>("gallery")
+let position = Expression<Int>("position")
+let size = Expression<Int>("size")
+
+let window = WindowSpec(partitionBy: [gallery], orderBy: [position])
+
+rowNumber(window)
+// row_number() OVER (PARTITION BY "gallery" ORDER BY "position")
+
+size.lag(offset: 1, window)
+// lag("size", 1) OVER (PARTITION BY "gallery" ORDER BY "position")
+```
+
+The `over` function turns an aggregate function into a window function. Called
+without a specification, it computes the aggregate over the whole result set.
+
+```swift
+count(*).over()
+// count(*) OVER ()
+
+size.sum.over(WindowSpec(orderBy: [position], frame: .rows(.unboundedPreceding, .currentRow)))
+// sum("size") OVER (ORDER BY "position" ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+```
+
+A windowed expression is selected and read like any other expression:
+
+```swift
+let number = rowNumber(window)
+let total = count(*).over()
+
+for row in try db.prepare(pictures.select(gallery, number, total)) {
+    print("\(row[gallery]): \(row[number]) of \(row[total])")
+}
+// SELECT "gallery", row_number() OVER (PARTITION BY "gallery" ORDER BY "position"), count(*) OVER () FROM "pictures"
+```
+
+A `WindowFrame` is built with `rows`, `range` or `groups`, from a start bound
+to an end bound (`.unboundedPreceding`, `.preceding(n)`, `.currentRow`,
+`.following(n)`, `.unboundedFollowing`), and can leave rows out
+(`excluding: .currentRow`, `.group` or `.ties`). When the end bound is omitted,
+the frame ends at the current row.
+
+```swift
+WindowFrame.rows(.preceding(1), .following(1))
+// ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING
+
+WindowFrame.groups(.unboundedPreceding, excluding: .ties)
+// GROUPS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW EXCLUDE TIES
+```
+
+> _Note:_ `GROUPS` frames and frame exclusions require SQLite 3.28.0 or later.
 
 ## Date and Time functions
 
