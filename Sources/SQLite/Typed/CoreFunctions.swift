@@ -44,6 +44,8 @@ private enum Function: String, Sendable {
     case regexp = "REGEXP"
     case collate = "COLLATE"
     case ifnull
+    case printf
+    case format
 
     func infix<T>(_ lhs: Expressible, _ rhs: Expressible, wrap: Bool = true) -> Expression<T> {
         self.rawValue.infix(lhs, rhs, wrap: wrap)
@@ -792,4 +794,93 @@ public func ??<V: Value>(optional: Expression<V?>, defaultValue: Expression<V>) 
 ///   function.
 public func ??<V: Value>(optional: Expression<V?>, defaultValue: Expression<V?>) -> Expression<V> {
     Function.ifnull.wrap([optional, defaultValue])
+}
+
+/// Builds an expression that calls SQLite’s `printf` function with the given
+/// format string and arguments.
+///
+///     let name = Expression<String>("name")
+///     let position = Expression<Int>("position")
+///     printf("%s #%03d", name, position)
+///     // printf('%s #%03d', "name", "position")
+///
+/// The format string is bound as a parameter of the statement; it is never
+/// interpolated into the SQL text. See <https://sqlite.org/printf.html> for
+/// the substitutions SQLite supports.
+///
+/// - Parameters:
+///
+///   - format: A format string.
+///
+///   - args: The expressions and values to substitute into the format string,
+///     in order.
+///
+/// - Returns: An expression calling `printf` with the given format string and
+///   arguments.
+public func printf(_ format: String, _ args: Expressible...) -> Expression<String> {
+    Function.printf.wrap([format] + args)
+}
+
+/// Builds an expression that calls SQLite’s `printf` function with the given
+/// format string and arguments.
+///
+///     let columns: [Expressible] = [name, position]
+///     printf("%s #%03d", columns)
+///     // printf('%s #%03d', "name", "position")
+///
+/// - Parameters:
+///
+///   - format: A format string. It is bound as a parameter of the statement.
+///
+///   - args: The expressions and values to substitute into the format string,
+///     in order.
+///
+/// - Returns: An expression calling `printf` with the given format string and
+///   arguments.
+public func printf(_ format: String, _ args: [Expressible]) -> Expression<String> {
+    Function.printf.wrap([format] + args)
+}
+
+/// Builds an expression that calls SQLite’s `format` function with the given
+/// format string and arguments.
+///
+///     let name = Expression<String>("name")
+///     let position = Expression<Int>("position")
+///     format("%s #%03d", name, position)
+///     // format('%s #%03d', "name", "position")
+///
+/// `format` is the name SQLite 3.38.0 introduced for `printf`, which remains
+/// available as an alias. On older versions of SQLite use `printf`.
+///
+/// - Parameters:
+///
+///   - format: A format string. It is bound as a parameter of the statement.
+///
+///   - args: The expressions and values to substitute into the format string,
+///     in order.
+///
+/// - Returns: An expression calling `format` with the given format string and
+///   arguments.
+public func format(_ format: String, _ args: Expressible...) -> Expression<String> {
+    Function.format.wrap([format] + args)
+}
+
+/// Builds an expression that calls SQLite’s `format` function with the given
+/// format string and arguments.
+///
+///     let columns: [Expressible] = [name, position]
+///     format("%s #%03d", columns)
+///     // format('%s #%03d', "name", "position")
+///
+/// - Parameters:
+///
+///   - format: A format string. It is bound as a parameter of the statement.
+///
+///   - args: The expressions and values to substitute into the format string,
+///     in order.
+///
+/// - Returns: An expression calling `format` with the given format string and
+///   arguments.
+public func format(_ format: String, _ args: [Expressible]) -> Expression<String> {
+    Function.format.wrap([format] + args)
 }

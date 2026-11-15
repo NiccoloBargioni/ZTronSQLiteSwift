@@ -1,6 +1,7 @@
 Unreleased (ztron fork)
 ========================================
 * Add composite primary keys and foreign keys of any number of columns to `TableBuilder`
+* Add `Connection.recursiveTriggers` and the `printf` and `format` SQL function builders
 
 0.17.0 (20-10-2026), [diff][diff-0.17.0]
 ========================================

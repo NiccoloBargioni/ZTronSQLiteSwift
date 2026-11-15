@@ -82,6 +82,7 @@
           - [Other Infix Operators](#other-infix-operators)
           - [Other Prefix Operators](#other-prefix-operators)
   - [Core SQLite Functions](#core-sqlite-functions)
+    - [Formatting with printf](#formatting-with-printf)
   - [Aggregate SQLite Functions](#aggregate-sqlite-functions)
   - [Window SQLite Functions](#window-sqlite-functions)
   - [Date and Time functions](#date-and-time-functions)
@@ -104,6 +105,7 @@
     - [Checkpointing](#checkpointing)
     - [Sidecar files](#sidecar-files)
     - [File system caveats](#file-system-caveats)
+    - [`recursive_triggers`](#recursive_triggers)
 
 [↩]: #sqliteswift-documentation
 
@@ -1983,6 +1985,32 @@ have been surfaced in and type-audited for SQLite.swift.
 > name ?? email // ifnull("name", "email")
 > ```
 
+### Formatting with printf
+
+The `printf` function builds a call to SQLite’s
+[`printf`](https://sqlite.org/printf.html) from a format string and any
+number of expressions or values. The result is an `Expression<String>`.
+
+```swift
+let name = Expression<String>("name")
+let position = Expression<Int>("position")
+
+printf("%s #%03d", name, position)
+// printf('%s #%03d', "name", "position")
+
+for row in try db.prepare(galleries.select(printf("%s #%03d", name, position))) {
+    // ...
+}
+```
+
+The format string is bound as a parameter of the statement, never
+interpolated into it. The arguments can also be passed as an array
+(`printf("%s #%03d", [name, position])`).
+
+SQLite 3.38.0 introduced `format` as the preferred name of the same function.
+`format(_:_:)` builds a call under that name; use `printf` when older versions
+of SQLite have to be supported.
+
 
 ## Aggregate SQLite Functions
 
@@ -2510,6 +2538,21 @@ the `-wal` and `-shm` files become inaccessible while the device is
 locked, which causes background writes to fail. Use
 `.completeUntilFirstUserAuthentication` (or a less strict class) for
 databases that must be writable in the background.
+
+### `recursive_triggers`
+
+`recursiveTriggers` mirrors
+[`PRAGMA recursive_triggers`](https://sqlite.org/pragma.html#pragma_recursive_triggers).
+While it is off (SQLite’s default), a statement executed by a trigger’s body
+never fires that same trigger again. Switch it on to let triggers fire
+recursively:
+
+```swift
+db.recursiveTriggers = true
+```
+
+The setting belongs to the connection and is not stored in the database file,
+so it has to be set on every connection that relies on it.
 
 
 [ROWID]: https://sqlite.org/lang_createtable.html#rowid

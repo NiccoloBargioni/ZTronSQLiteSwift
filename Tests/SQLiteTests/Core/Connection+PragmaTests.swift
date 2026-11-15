@@ -30,6 +30,41 @@ class ConnectionPragmaTests: SQLiteTestCase {
         XCTAssertTrue(db.deferForeignKeys)
     }
 
+    func test_recursiveTriggers_round_trip() {
+        db.recursiveTriggers = true
+        XCTAssertTrue(db.recursiveTriggers)
+        db.recursiveTriggers = false
+        XCTAssertFalse(db.recursiveTriggers)
+    }
+
+    func test_recursiveTriggers_runs_expected_pragma() {
+        db.recursiveTriggers = true
+        assertSQL("PRAGMA recursive_triggers = 1")
+        _ = db.recursiveTriggers
+        assertSQL("PRAGMA recursive_triggers")
+        db.recursiveTriggers = false
+        assertSQL("PRAGMA recursive_triggers = 0")
+    }
+
+    func test_recursiveTriggers_lets_a_trigger_fire_itself() throws {
+        try db.execute("""
+            CREATE TABLE countdown (n INTEGER NOT NULL);
+            CREATE TRIGGER countdown_next AFTER INSERT ON countdown WHEN NEW.n > 0
+            BEGIN
+                INSERT INTO countdown (n) VALUES (NEW.n - 1);
+            END;
+            """)
+
+        db.recursiveTriggers = false
+        try db.run("INSERT INTO countdown (n) VALUES (3)")
+        XCTAssertEqual(2, try db.scalar("SELECT count(*) FROM countdown") as? Int64)
+
+        try db.run("DELETE FROM countdown")
+        db.recursiveTriggers = true
+        try db.run("INSERT INTO countdown (n) VALUES (3)")
+        XCTAssertEqual(4, try db.scalar("SELECT count(*) FROM countdown") as? Int64)
+    }
+
     // MARK: - journal_mode / synchronous / WAL
 
     func test_journalMode_defaults_to_memory_for_in_memory_database() {

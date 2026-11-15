@@ -39,6 +39,17 @@ public extension Connection {
         set { setBoolPragma("defer_foreign_keys", newValue) }
     }
 
+    /// Whether a trigger may fire again because of a statement in its own
+    /// body or in the body of a trigger it fired.
+    /// See SQLite [PRAGMA recursive_triggers](https://sqlite.org/pragma.html#pragma_recursive_triggers)
+    ///
+    /// The setting belongs to the connection and is not stored in the
+    /// database file, so it has to be set on every connection that needs it.
+    var recursiveTriggers: Bool {
+        get { getBoolPragma("recursive_triggers") }
+        set { setBoolPragma("recursive_triggers", newValue) }
+    }
+
     /// The journal mode for the main database.
     /// See SQLite [PRAGMA journal_mode](https://sqlite.org/pragma.html#pragma_journal_mode)
     ///
