@@ -56,8 +56,13 @@
 		19A171F243A589C5EBC47937 /* OperatorsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A17475DCA068453F787613 /* OperatorsTests.swift */; };
 		19A1725658E480B9B378F28B /* Connection+SchemaTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A17CA1DF7D0F7C9A94C51C /* Connection+SchemaTests.swift */; };
 		19A1726002D24C14F876C8FE /* ValueTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A17AE284BB1DF31D1B753E /* ValueTests.swift */; };
+		7CBB994500BFBB71F755A5BA /* StatementBindingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDB8B99860014A18E151B482 /* StatementBindingTests.swift */; };
+		87ED2A18B1A5F74E43A61518 /* ErrorDescriptionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4B60CE119D7D1DC7DFA2676 /* ErrorDescriptionTests.swift */; };
+		775A8422FE81FF2209F6F855 /* ConnectionHandlerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00DB978F704BA0B7E3F4A5F /* ConnectionHandlerTests.swift */; };
+		823729B06C0FF603DDBD8E8B /* BackupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1431080B5E6EA2933B3EBC84 /* BackupTests.swift */; };
 		665E1EE53A35B0DCE532E778 /* Connection+SchemaEditingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B9C8118683BA80721A600DE /* Connection+SchemaEditingTests.swift */; };
 		19A172F71EFD65342072D8D2 /* SchemaTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A171A7714C6524093255C5 /* SchemaTests.swift */; };
+		8E24EF94F7E0BC38F5B93923 /* SchemaChangerErrorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F78A33666DA7AC9F5485E68F /* SchemaChangerErrorTests.swift */; };
 		19A173088B85A7E18E8582A7 /* FTS5IntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A17BE1CC4AD4036BAB8EE0 /* FTS5IntegrationTests.swift */; };
 		19A173389E53CB24DFA8CEDD /* QueryIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A17CAE60446607E99C22A6 /* QueryIntegrationTests.swift */; };
 		19A173465F23C64DF3DF469B /* ConnectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A17855BD524FF888265B3C /* ConnectionTests.swift */; };
@@ -82,6 +87,10 @@
 		19A1760CE25615CA015E2E5F /* Connection+Pragmas.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A17F285B767BFACD96714B /* Connection+Pragmas.swift */; };
 		19A176376CB6A94759F7980A /* Connection+Aggregation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A175A9CB446640AE6F2200 /* Connection+Aggregation.swift */; };
 		19A1766135CE9786B1878603 /* ValueTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A17AE284BB1DF31D1B753E /* ValueTests.swift */; };
+		B96E6E3FC1344D1834BF1E28 /* StatementBindingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDB8B99860014A18E151B482 /* StatementBindingTests.swift */; };
+		6138E11912805F860E2DD59E /* ErrorDescriptionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4B60CE119D7D1DC7DFA2676 /* ErrorDescriptionTests.swift */; };
+		82001093FFDD8EE217B0E86C /* ConnectionHandlerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00DB978F704BA0B7E3F4A5F /* ConnectionHandlerTests.swift */; };
+		4601A67721BB4E473E92BB8E /* BackupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1431080B5E6EA2933B3EBC84 /* BackupTests.swift */; };
 		B46018E672262B9F8ED9E79A /* Connection+SchemaEditingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B9C8118683BA80721A600DE /* Connection+SchemaEditingTests.swift */; };
 		19A1766AC10D13C4EFF349AD /* SchemaChangerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A17FDB0B0CFB8987906FD0 /* SchemaChangerTests.swift */; };
 		19A176B3316281F004F92276 /* RowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A174FE5B47A97937A27276 /* RowTests.swift */; };
@@ -89,6 +98,10 @@
 		19A1772EBE65173EDFB1AFCA /* CustomAggregationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A177EF5E2D91BA86DA4480 /* CustomAggregationTests.swift */; };
 		19A1773155AC2BF2CA86A473 /* SetterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A1709D5BDD2691BA160012 /* SetterTests.swift */; };
 		8407736646B553211B5299B8 /* TriggerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4927F210B8ACE175BC7F54B2 /* TriggerTests.swift */; };
+		C5E5AD9679A0D0A8CEA1B541 /* QueryVariadicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90D3F3C6B4B248BD7570F543 /* QueryVariadicTests.swift */; };
+		F370AD4A3C1553C9F867E10C /* ExpressionCastTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E00674D3E870AC64CCBEA18 /* ExpressionCastTests.swift */; };
+		7A5320250F4CFB765386B4F0 /* CustomFunctionExpressionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19719DDDE9F15A4FF8C87DE6 /* CustomFunctionExpressionTests.swift */; };
+		0DE58C94F13F67453ECB0386 /* CodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C37DF7C9B6A0FD3D6CAD7F8D /* CodingTests.swift */; };
 		439406716D08EF71A88644F2 /* Schema+DynamicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 718F9E189C2FACAF515A78C6 /* Schema+DynamicTests.swift */; };
 		7B93C188F44E2FDDC3DCBA75 /* RowValueTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A281C619CBC9DBB64A3D1CB6 /* RowValueTests.swift */; };
 		992C8367F0A4DFE9E7E956C4 /* CoreFunctionsIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E934C5EEF53F205BCD5C1A34 /* CoreFunctionsIntegrationTests.swift */; };
@@ -126,13 +139,16 @@
 		19A179E76EA6207669B60C1B /* Cipher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A178A39ACA9667A62663CC /* Cipher.swift */; };
 		19A17A33EA026C2E2CEBAF36 /* Connection+Schema.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A170A97B51DC5EE365F3C5 /* Connection+Schema.swift */; };
 		19A17A391BF056E3D729E70A /* SchemaTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A171A7714C6524093255C5 /* SchemaTests.swift */; };
+		224B38352019F5F28B0A7538 /* SchemaChangerErrorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F78A33666DA7AC9F5485E68F /* SchemaChangerErrorTests.swift */; };
 		19A17A52BF29D27C9AA229E7 /* QueryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A171ED017645C8B04DF9F2 /* QueryTests.swift */; };
 		19A17A7B3E3B7E76364A2AEE /* CipherTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A1787E16C8562C09C076F5 /* CipherTests.swift */; };
 		19A17A7DF99B0379FD3396B1 /* CustomFunctionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A17F2B5959B212A33C383F /* CustomFunctionsTests.swift */; };
 		19A17A9520802ACF45907970 /* RTreeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A17162C9861E5C4900455D /* RTreeTests.swift */; };
+		12B82BCC8F0B026189CBFB4C /* FTS4CustomTokenizerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C6DC1EAF3F579102EDE19A3 /* FTS4CustomTokenizerTests.swift */; };
 		19A17ABCF0EB4808BDC5B5FF /* RowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A174FE5B47A97937A27276 /* RowTests.swift */; };
 		19A17B0DF1DDB6BBC9C95D64 /* SchemaDefinitions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A17268AE67B746B96AC125 /* SchemaDefinitions.swift */; };
 		19A17B1D9B5CEBE9CE09280C /* RTreeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A17162C9861E5C4900455D /* RTreeTests.swift */; };
+		F4CEA7CE29626E5555B03332 /* FTS4CustomTokenizerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C6DC1EAF3F579102EDE19A3 /* FTS4CustomTokenizerTests.swift */; };
 		19A17B36ABC6006AB80F693C /* Connection+SchemaTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A17CA1DF7D0F7C9A94C51C /* Connection+SchemaTests.swift */; };
 		19A17B62A4125AF4F6014CF5 /* SchemaDefinitionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A176174862D0F0139B3987 /* SchemaDefinitionsTests.swift */; };
 		19A17BA13FD35F058787B7D3 /* SchemaDefinitions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A17268AE67B746B96AC125 /* SchemaDefinitions.swift */; };
@@ -145,6 +161,7 @@
 		19A17D6EC40BC35A5DC81BA8 /* StatementTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A1756EB81E9F7F45B12A78 /* StatementTests.swift */; };
 		19A17D993398B8215B73E1EA /* CoreFunctionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A17B55F2409B7031443495 /* CoreFunctionsTests.swift */; };
 		19A17DAD5975D9367EAA46E2 /* RTreeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A17162C9861E5C4900455D /* RTreeTests.swift */; };
+		DE891DA3F0D02D0C0AB02482 /* FTS4CustomTokenizerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C6DC1EAF3F579102EDE19A3 /* FTS4CustomTokenizerTests.swift */; };
 		19A17DC282E36C4F41AA440B /* Errors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A1710E73A46D5AC721CDA9 /* Errors.swift */; };
 		19A17DD33C2E43DD6EE05A60 /* ExpressionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A170F141BF21946D159083 /* ExpressionTests.swift */; };
 		19A17DE1FCDB5695702AD24D /* SelectTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A17EC0C43015063945D32E /* SelectTests.swift */; };
@@ -154,6 +171,10 @@
 		19A17E04C4C0956715C5676A /* FoundationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A1794CC4D7827E997E32A7 /* FoundationTests.swift */; };
 		19A17E0ABA6C415F014CD51C /* SetterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A1709D5BDD2691BA160012 /* SetterTests.swift */; };
 		45ECE641EC0E7C2119116A21 /* TriggerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4927F210B8ACE175BC7F54B2 /* TriggerTests.swift */; };
+		E6404B056CE29EA03DA591D1 /* QueryVariadicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90D3F3C6B4B248BD7570F543 /* QueryVariadicTests.swift */; };
+		174E7E52D24A8E324B4C3DEE /* ExpressionCastTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E00674D3E870AC64CCBEA18 /* ExpressionCastTests.swift */; };
+		1B09C86FDB425C84B24CD398 /* CustomFunctionExpressionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19719DDDE9F15A4FF8C87DE6 /* CustomFunctionExpressionTests.swift */; };
+		2F628844CC8D02B6DE29EBA1 /* CodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C37DF7C9B6A0FD3D6CAD7F8D /* CodingTests.swift */; };
 		0236EB17D55DC0DF0181BB43 /* Schema+DynamicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 718F9E189C2FACAF515A78C6 /* Schema+DynamicTests.swift */; };
 		6B3B6A3FDEB6EA600D499073 /* RowValueTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A281C619CBC9DBB64A3D1CB6 /* RowValueTests.swift */; };
 		4FE63D31F1AA8DA573D412BE /* CoreFunctionsIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E934C5EEF53F205BCD5C1A34 /* CoreFunctionsIntegrationTests.swift */; };
@@ -166,10 +187,15 @@
 		19A17F0BF02896E1664F4090 /* Connection+Schema.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A170A97B51DC5EE365F3C5 /* Connection+Schema.swift */; };
 		19A17F1B3F0A3C96B5ED6D64 /* Result.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A17E723300E5ED3771DCB5 /* Result.swift */; };
 		19A17F2096E83A3181E03317 /* SchemaTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A171A7714C6524093255C5 /* SchemaTests.swift */; };
+		083218B7D158A1EF936B2216 /* SchemaChangerErrorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F78A33666DA7AC9F5485E68F /* SchemaChangerErrorTests.swift */; };
 		19A17F60B685636D1F83C2DD /* Fixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A17B93B48B5560E6E51791 /* Fixtures.swift */; };
 		19A17F7977364EC8CD33C3C3 /* SelectTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A17EC0C43015063945D32E /* SelectTests.swift */; };
 		19A17F907258E524B3CA2FAE /* SetterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A1709D5BDD2691BA160012 /* SetterTests.swift */; };
 		1EE11DDBA2685B226A26F416 /* TriggerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4927F210B8ACE175BC7F54B2 /* TriggerTests.swift */; };
+		27AB778A2C060CE0E9B1A48C /* QueryVariadicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90D3F3C6B4B248BD7570F543 /* QueryVariadicTests.swift */; };
+		A3D7B27D0AB69BDE72B85EC0 /* ExpressionCastTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E00674D3E870AC64CCBEA18 /* ExpressionCastTests.swift */; };
+		64C7E9A6391DF142FD84831A /* CustomFunctionExpressionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19719DDDE9F15A4FF8C87DE6 /* CustomFunctionExpressionTests.swift */; };
+		4CF0B127EBD7884EAC8DE61F /* CodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C37DF7C9B6A0FD3D6CAD7F8D /* CodingTests.swift */; };
 		E2612DF84E5F6FC537FE7E02 /* Schema+DynamicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 718F9E189C2FACAF515A78C6 /* Schema+DynamicTests.swift */; };
 		FD9BDA563EDD00F6184CBCFD /* RowValueTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A281C619CBC9DBB64A3D1CB6 /* RowValueTests.swift */; };
 		18817D39C7E6593EE8275B9E /* CoreFunctionsIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E934C5EEF53F205BCD5C1A34 /* CoreFunctionsIntegrationTests.swift */; };
@@ -180,6 +206,10 @@
 		19A17FC04708C6ED637DDFD4 /* SchemaChangerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A17FDB0B0CFB8987906FD0 /* SchemaChangerTests.swift */; };
 		19A17FC07731779C1B8506FA /* SchemaChanger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A171B262DDE8718513CFDA /* SchemaChanger.swift */; };
 		19A17FD22EF43DF428DD93BA /* ValueTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A17AE284BB1DF31D1B753E /* ValueTests.swift */; };
+		4DFBB73B1FBC9511D280A3A1 /* StatementBindingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDB8B99860014A18E151B482 /* StatementBindingTests.swift */; };
+		75C2750A5A49C2C173624F01 /* ErrorDescriptionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4B60CE119D7D1DC7DFA2676 /* ErrorDescriptionTests.swift */; };
+		E8C72BCA897DB3703FE18E31 /* ConnectionHandlerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00DB978F704BA0B7E3F4A5F /* ConnectionHandlerTests.swift */; };
+		3845D2725B4BFD1ABB0D7C74 /* BackupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1431080B5E6EA2933B3EBC84 /* BackupTests.swift */; };
 		8C5B20DDA0AC791F2199DD44 /* Connection+SchemaEditingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B9C8118683BA80721A600DE /* Connection+SchemaEditingTests.swift */; };
 		19A17FE78A39E86F330420EC /* SchemaDefinitionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A176174862D0F0139B3987 /* SchemaDefinitionsTests.swift */; };
 		19A17FF4A10B44D3937C8CAC /* Errors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A1710E73A46D5AC721CDA9 /* Errors.swift */; };
@@ -316,15 +346,25 @@
 		DEB306FD2B61CF9500F9D46B /* OperatorsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A17475DCA068453F787613 /* OperatorsTests.swift */; };
 		DEB306FE2B61CF9500F9D46B /* ResultTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A1745BE8623D8C6808DB3C /* ResultTests.swift */; };
 		DEB306FF2B61CF9500F9D46B /* RTreeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A17162C9861E5C4900455D /* RTreeTests.swift */; };
+		99E8B0CD64AEDEAB9639CA19 /* FTS4CustomTokenizerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C6DC1EAF3F579102EDE19A3 /* FTS4CustomTokenizerTests.swift */; };
 		DEB307002B61CF9500F9D46B /* SchemaTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A171A7714C6524093255C5 /* SchemaTests.swift */; };
+		7C7FF9146C58B51B8052C752 /* SchemaChangerErrorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F78A33666DA7AC9F5485E68F /* SchemaChangerErrorTests.swift */; };
 		DEB307012B61CF9500F9D46B /* SelectTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A17EC0C43015063945D32E /* SelectTests.swift */; };
 		DEB307022B61CF9500F9D46B /* ValueTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A17AE284BB1DF31D1B753E /* ValueTests.swift */; };
+		FF8B8B2E0C135A1442DE0956 /* StatementBindingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDB8B99860014A18E151B482 /* StatementBindingTests.swift */; };
+		8952B9D251E7FD774DC84A5A /* ErrorDescriptionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4B60CE119D7D1DC7DFA2676 /* ErrorDescriptionTests.swift */; };
+		18BE501D581FB7F31C3C45F0 /* ConnectionHandlerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00DB978F704BA0B7E3F4A5F /* ConnectionHandlerTests.swift */; };
+		79011066EE781364AF5933F8 /* BackupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1431080B5E6EA2933B3EBC84 /* BackupTests.swift */; };
 		9808F64F5FBF5E292D51DF4C /* Connection+SchemaEditingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B9C8118683BA80721A600DE /* Connection+SchemaEditingTests.swift */; };
 		DEB307032B61CF9500F9D46B /* QueryIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A17CAE60446607E99C22A6 /* QueryIntegrationTests.swift */; };
 		DEB307042B61CF9500F9D46B /* AggregateFunctionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A17613F00A3F4D4A257A04 /* AggregateFunctionsTests.swift */; };
 		DEB307052B61CF9500F9D46B /* CustomAggregationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A177EF5E2D91BA86DA4480 /* CustomAggregationTests.swift */; };
 		DEB307062B61CF9500F9D46B /* SetterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A1709D5BDD2691BA160012 /* SetterTests.swift */; };
 		CE513F11DD85D2B8B0C68535 /* TriggerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4927F210B8ACE175BC7F54B2 /* TriggerTests.swift */; };
+		67FC48F77731351D48B8A800 /* QueryVariadicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90D3F3C6B4B248BD7570F543 /* QueryVariadicTests.swift */; };
+		A7794D8A31BD7580CE72A68A /* ExpressionCastTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E00674D3E870AC64CCBEA18 /* ExpressionCastTests.swift */; };
+		559AA7D5399331D65C8D46EF /* CustomFunctionExpressionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19719DDDE9F15A4FF8C87DE6 /* CustomFunctionExpressionTests.swift */; };
+		75168397F05ED6F040A922F8 /* CodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C37DF7C9B6A0FD3D6CAD7F8D /* CodingTests.swift */; };
 		0EC7FE0C284D7EE3FAECFEB2 /* Schema+DynamicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 718F9E189C2FACAF515A78C6 /* Schema+DynamicTests.swift */; };
 		344843F6E238D0EC408FFF33 /* RowValueTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A281C619CBC9DBB64A3D1CB6 /* RowValueTests.swift */; };
 		181123E21FEFD022A2F4E8E3 /* CoreFunctionsIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E934C5EEF53F205BCD5C1A34 /* CoreFunctionsIntegrationTests.swift */; };
@@ -430,6 +470,10 @@
 		03A65E961C6BB3210062603F /* libsqlite3.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libsqlite3.tbd; path = Platforms/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk/usr/lib/libsqlite3.tbd; sourceTree = DEVELOPER_DIR; };
 		19A1709D5BDD2691BA160012 /* SetterTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SetterTests.swift; sourceTree = "<group>"; };
 		4927F210B8ACE175BC7F54B2 /* TriggerTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TriggerTests.swift; sourceTree = "<group>"; };
+		90D3F3C6B4B248BD7570F543 /* QueryVariadicTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = QueryVariadicTests.swift; sourceTree = "<group>"; };
+		0E00674D3E870AC64CCBEA18 /* ExpressionCastTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ExpressionCastTests.swift; sourceTree = "<group>"; };
+		19719DDDE9F15A4FF8C87DE6 /* CustomFunctionExpressionTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CustomFunctionExpressionTests.swift; sourceTree = "<group>"; };
+		C37DF7C9B6A0FD3D6CAD7F8D /* CodingTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CodingTests.swift; sourceTree = "<group>"; };
 		718F9E189C2FACAF515A78C6 /* Schema+DynamicTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "Schema+DynamicTests.swift"; sourceTree = "<group>"; };
 		A281C619CBC9DBB64A3D1CB6 /* RowValueTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = RowValueTests.swift; sourceTree = "<group>"; };
 		E934C5EEF53F205BCD5C1A34 /* CoreFunctionsIntegrationTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CoreFunctionsIntegrationTests.swift; sourceTree = "<group>"; };
@@ -440,8 +484,10 @@
 		19A1710E73A46D5AC721CDA9 /* Errors.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Errors.swift; sourceTree = "<group>"; };
 		19A1715904F7B6851FCB5EF6 /* FTS4Tests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FTS4Tests.swift; sourceTree = "<group>"; };
 		19A17162C9861E5C4900455D /* RTreeTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = RTreeTests.swift; sourceTree = "<group>"; };
+		2C6DC1EAF3F579102EDE19A3 /* FTS4CustomTokenizerTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FTS4CustomTokenizerTests.swift; sourceTree = "<group>"; };
 		19A171A2ED4E2640F197F48C /* BlobTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BlobTests.swift; sourceTree = "<group>"; };
 		19A171A7714C6524093255C5 /* SchemaTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SchemaTests.swift; sourceTree = "<group>"; };
+		F78A33666DA7AC9F5485E68F /* SchemaChangerErrorTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SchemaChangerErrorTests.swift; sourceTree = "<group>"; };
 		19A171B262DDE8718513CFDA /* SchemaChanger.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SchemaChanger.swift; sourceTree = "<group>"; };
 		19A171ED017645C8B04DF9F2 /* QueryTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = QueryTests.swift; sourceTree = "<group>"; };
 		19A17268AE67B746B96AC125 /* SchemaDefinitions.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SchemaDefinitions.swift; sourceTree = "<group>"; };
@@ -461,6 +507,10 @@
 		19A1794B7972D14330A65BBD /* Linux.md */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = net.daringfireball.markdown; path = Linux.md; sourceTree = "<group>"; };
 		19A1794CC4D7827E997E32A7 /* FoundationTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FoundationTests.swift; sourceTree = "<group>"; };
 		19A17AE284BB1DF31D1B753E /* ValueTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ValueTests.swift; sourceTree = "<group>"; };
+		BDB8B99860014A18E151B482 /* StatementBindingTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = StatementBindingTests.swift; sourceTree = "<group>"; };
+		A4B60CE119D7D1DC7DFA2676 /* ErrorDescriptionTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ErrorDescriptionTests.swift; sourceTree = "<group>"; };
+		A00DB978F704BA0B7E3F4A5F /* ConnectionHandlerTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ConnectionHandlerTests.swift; sourceTree = "<group>"; };
+		1431080B5E6EA2933B3EBC84 /* BackupTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BackupTests.swift; sourceTree = "<group>"; };
 		1B9C8118683BA80721A600DE /* Connection+SchemaEditingTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "Connection+SchemaEditingTests.swift"; sourceTree = "<group>"; };
 		19A17B55F2409B7031443495 /* CoreFunctionsTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CoreFunctionsTests.swift; sourceTree = "<group>"; };
 		19A17B93B48B5560E6E51791 /* Fixtures.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Fixtures.swift; sourceTree = "<group>"; };
@@ -636,6 +686,10 @@
 				19A17B55F2409B7031443495 /* CoreFunctionsTests.swift */,
 				19A1745BE8623D8C6808DB3C /* ResultTests.swift */,
 				19A17AE284BB1DF31D1B753E /* ValueTests.swift */,
+				BDB8B99860014A18E151B482 /* StatementBindingTests.swift */,
+				A4B60CE119D7D1DC7DFA2676 /* ErrorDescriptionTests.swift */,
+				A00DB978F704BA0B7E3F4A5F /* ConnectionHandlerTests.swift */,
+				1431080B5E6EA2933B3EBC84 /* BackupTests.swift */,
 				1B9C8118683BA80721A600DE /* Connection+SchemaEditingTests.swift */,
 				19A17C60D3464461057E4D63 /* Connection+PragmaTests.swift */,
 				19A170C08525D3D27CB5F83C /* Connection+AttachTests.swift */,
@@ -657,6 +711,10 @@
 				19A177EF5E2D91BA86DA4480 /* CustomAggregationTests.swift */,
 				19A1709D5BDD2691BA160012 /* SetterTests.swift */,
 				4927F210B8ACE175BC7F54B2 /* TriggerTests.swift */,
+				90D3F3C6B4B248BD7570F543 /* QueryVariadicTests.swift */,
+				0E00674D3E870AC64CCBEA18 /* ExpressionCastTests.swift */,
+				19719DDDE9F15A4FF8C87DE6 /* CustomFunctionExpressionTests.swift */,
+				C37DF7C9B6A0FD3D6CAD7F8D /* CodingTests.swift */,
 				718F9E189C2FACAF515A78C6 /* Schema+DynamicTests.swift */,
 				A281C619CBC9DBB64A3D1CB6 /* RowValueTests.swift */,
 				E934C5EEF53F205BCD5C1A34 /* CoreFunctionsIntegrationTests.swift */,
@@ -675,6 +733,7 @@
 				19A17FDB0B0CFB8987906FD0 /* SchemaChangerTests.swift */,
 				19A17CA1DF7D0F7C9A94C51C /* Connection+SchemaTests.swift */,
 				19A171A7714C6524093255C5 /* SchemaTests.swift */,
+				F78A33666DA7AC9F5485E68F /* SchemaChangerErrorTests.swift */,
 			);
 			path = Schema;
 			sourceTree = "<group>";
@@ -687,6 +746,7 @@
 				19A1715904F7B6851FCB5EF6 /* FTS4Tests.swift */,
 				19A1787E16C8562C09C076F5 /* CipherTests.swift */,
 				19A17162C9861E5C4900455D /* RTreeTests.swift */,
+				2C6DC1EAF3F579102EDE19A3 /* FTS4CustomTokenizerTests.swift */,
 			);
 			path = Extensions;
 			sourceTree = "<group>";
@@ -1280,9 +1340,15 @@
 				19A17900387FDCF578B31E3E /* OperatorsTests.swift in Sources */,
 				19A17C74233AFC2EDAFA23DC /* ResultTests.swift in Sources */,
 				19A17A9520802ACF45907970 /* RTreeTests.swift in Sources */,
+				12B82BCC8F0B026189CBFB4C /* FTS4CustomTokenizerTests.swift in Sources */,
 				19A17A391BF056E3D729E70A /* SchemaTests.swift in Sources */,
+				224B38352019F5F28B0A7538 /* SchemaChangerErrorTests.swift in Sources */,
 				19A17746150A815944A6820B /* SelectTests.swift in Sources */,
 				19A1766135CE9786B1878603 /* ValueTests.swift in Sources */,
+				B96E6E3FC1344D1834BF1E28 /* StatementBindingTests.swift in Sources */,
+				6138E11912805F860E2DD59E /* ErrorDescriptionTests.swift in Sources */,
+				82001093FFDD8EE217B0E86C /* ConnectionHandlerTests.swift in Sources */,
+				4601A67721BB4E473E92BB8E /* BackupTests.swift in Sources */,
 				B46018E672262B9F8ED9E79A /* Connection+SchemaEditingTests.swift in Sources */,
 				19A177D5C6542E2D572162E5 /* QueryIntegrationTests.swift in Sources */,
 				64B8E1722B09748000545AFB /* WindowFunctionsTests.swift in Sources */,
@@ -1290,6 +1356,10 @@
 				19A17437659BD7FD787D94A6 /* CustomAggregationTests.swift in Sources */,
 				19A17F907258E524B3CA2FAE /* SetterTests.swift in Sources */,
 				1EE11DDBA2685B226A26F416 /* TriggerTests.swift in Sources */,
+				27AB778A2C060CE0E9B1A48C /* QueryVariadicTests.swift in Sources */,
+				A3D7B27D0AB69BDE72B85EC0 /* ExpressionCastTests.swift in Sources */,
+				64C7E9A6391DF142FD84831A /* CustomFunctionExpressionTests.swift in Sources */,
+				4CF0B127EBD7884EAC8DE61F /* CodingTests.swift in Sources */,
 				E2612DF84E5F6FC537FE7E02 /* Schema+DynamicTests.swift in Sources */,
 				FD9BDA563EDD00F6184CBCFD /* RowValueTests.swift in Sources */,
 				18817D39C7E6593EE8275B9E /* CoreFunctionsIntegrationTests.swift in Sources */,
@@ -1421,15 +1491,25 @@
 				DEB306FE2B61CF9500F9D46B /* ResultTests.swift in Sources */,
 				3D118FEB308782E500B8169D /* Connection+HookTests.swift in Sources */,
 				DEB306FF2B61CF9500F9D46B /* RTreeTests.swift in Sources */,
+				99E8B0CD64AEDEAB9639CA19 /* FTS4CustomTokenizerTests.swift in Sources */,
 				DEB307002B61CF9500F9D46B /* SchemaTests.swift in Sources */,
+				7C7FF9146C58B51B8052C752 /* SchemaChangerErrorTests.swift in Sources */,
 				DEB307012B61CF9500F9D46B /* SelectTests.swift in Sources */,
 				DEB307022B61CF9500F9D46B /* ValueTests.swift in Sources */,
+				FF8B8B2E0C135A1442DE0956 /* StatementBindingTests.swift in Sources */,
+				8952B9D251E7FD774DC84A5A /* ErrorDescriptionTests.swift in Sources */,
+				18BE501D581FB7F31C3C45F0 /* ConnectionHandlerTests.swift in Sources */,
+				79011066EE781364AF5933F8 /* BackupTests.swift in Sources */,
 				9808F64F5FBF5E292D51DF4C /* Connection+SchemaEditingTests.swift in Sources */,
 				DEB307032B61CF9500F9D46B /* QueryIntegrationTests.swift in Sources */,
 				DEB307042B61CF9500F9D46B /* AggregateFunctionsTests.swift in Sources */,
 				DEB307052B61CF9500F9D46B /* CustomAggregationTests.swift in Sources */,
 				DEB307062B61CF9500F9D46B /* SetterTests.swift in Sources */,
 				CE513F11DD85D2B8B0C68535 /* TriggerTests.swift in Sources */,
+				67FC48F77731351D48B8A800 /* QueryVariadicTests.swift in Sources */,
+				A7794D8A31BD7580CE72A68A /* ExpressionCastTests.swift in Sources */,
+				559AA7D5399331D65C8D46EF /* CustomFunctionExpressionTests.swift in Sources */,
+				75168397F05ED6F040A922F8 /* CodingTests.swift in Sources */,
 				0EC7FE0C284D7EE3FAECFEB2 /* Schema+DynamicTests.swift in Sources */,
 				344843F6E238D0EC408FFF33 /* RowValueTests.swift in Sources */,
 				181123E21FEFD022A2F4E8E3 /* CoreFunctionsIntegrationTests.swift in Sources */,
@@ -1514,9 +1594,15 @@
 				19A171F243A589C5EBC47937 /* OperatorsTests.swift in Sources */,
 				19A173F429D7E46289EB2167 /* ResultTests.swift in Sources */,
 				19A17B1D9B5CEBE9CE09280C /* RTreeTests.swift in Sources */,
+				F4CEA7CE29626E5555B03332 /* FTS4CustomTokenizerTests.swift in Sources */,
 				19A172F71EFD65342072D8D2 /* SchemaTests.swift in Sources */,
+				8E24EF94F7E0BC38F5B93923 /* SchemaChangerErrorTests.swift in Sources */,
 				19A17F7977364EC8CD33C3C3 /* SelectTests.swift in Sources */,
 				19A17FD22EF43DF428DD93BA /* ValueTests.swift in Sources */,
+				4DFBB73B1FBC9511D280A3A1 /* StatementBindingTests.swift in Sources */,
+				75C2750A5A49C2C173624F01 /* ErrorDescriptionTests.swift in Sources */,
+				E8C72BCA897DB3703FE18E31 /* ConnectionHandlerTests.swift in Sources */,
+				3845D2725B4BFD1ABB0D7C74 /* BackupTests.swift in Sources */,
 				8C5B20DDA0AC791F2199DD44 /* Connection+SchemaEditingTests.swift in Sources */,
 				19A177AA5922527BBDC77CF9 /* QueryIntegrationTests.swift in Sources */,
 				64B8E1702B09748000545AFB /* WindowFunctionsTests.swift in Sources */,
@@ -1524,6 +1610,10 @@
 				19A1793972BDDDB027C113BB /* CustomAggregationTests.swift in Sources */,
 				19A1773155AC2BF2CA86A473 /* SetterTests.swift in Sources */,
 				8407736646B553211B5299B8 /* TriggerTests.swift in Sources */,
+				C5E5AD9679A0D0A8CEA1B541 /* QueryVariadicTests.swift in Sources */,
+				F370AD4A3C1553C9F867E10C /* ExpressionCastTests.swift in Sources */,
+				7A5320250F4CFB765386B4F0 /* CustomFunctionExpressionTests.swift in Sources */,
+				0DE58C94F13F67453ECB0386 /* CodingTests.swift in Sources */,
 				439406716D08EF71A88644F2 /* Schema+DynamicTests.swift in Sources */,
 				7B93C188F44E2FDDC3DCBA75 /* RowValueTests.swift in Sources */,
 				992C8367F0A4DFE9E7E956C4 /* CoreFunctionsIntegrationTests.swift in Sources */,
@@ -1609,9 +1699,15 @@
 				19A17482E6FC5E563F3E6A47 /* OperatorsTests.swift in Sources */,
 				19A17912DB9D3AC8FECF948B /* ResultTests.swift in Sources */,
 				19A17DAD5975D9367EAA46E2 /* RTreeTests.swift in Sources */,
+				DE891DA3F0D02D0C0AB02482 /* FTS4CustomTokenizerTests.swift in Sources */,
 				19A17F2096E83A3181E03317 /* SchemaTests.swift in Sources */,
+				083218B7D158A1EF936B2216 /* SchemaChangerErrorTests.swift in Sources */,
 				19A17DE1FCDB5695702AD24D /* SelectTests.swift in Sources */,
 				19A1726002D24C14F876C8FE /* ValueTests.swift in Sources */,
+				7CBB994500BFBB71F755A5BA /* StatementBindingTests.swift in Sources */,
+				87ED2A18B1A5F74E43A61518 /* ErrorDescriptionTests.swift in Sources */,
+				775A8422FE81FF2209F6F855 /* ConnectionHandlerTests.swift in Sources */,
+				823729B06C0FF603DDBD8E8B /* BackupTests.swift in Sources */,
 				665E1EE53A35B0DCE532E778 /* Connection+SchemaEditingTests.swift in Sources */,
 				19A173389E53CB24DFA8CEDD /* QueryIntegrationTests.swift in Sources */,
 				64B8E1712B09748000545AFB /* WindowFunctionsTests.swift in Sources */,
@@ -1619,6 +1715,10 @@
 				19A1772EBE65173EDFB1AFCA /* CustomAggregationTests.swift in Sources */,
 				19A17E0ABA6C415F014CD51C /* SetterTests.swift in Sources */,
 				45ECE641EC0E7C2119116A21 /* TriggerTests.swift in Sources */,
+				E6404B056CE29EA03DA591D1 /* QueryVariadicTests.swift in Sources */,
+				174E7E52D24A8E324B4C3DEE /* ExpressionCastTests.swift in Sources */,
+				1B09C86FDB425C84B24CD398 /* CustomFunctionExpressionTests.swift in Sources */,
+				2F628844CC8D02B6DE29EBA1 /* CodingTests.swift in Sources */,
 				0236EB17D55DC0DF0181BB43 /* Schema+DynamicTests.swift in Sources */,
 				6B3B6A3FDEB6EA600D499073 /* RowValueTests.swift in Sources */,
 				4FE63D31F1AA8DA573D412BE /* CoreFunctionsIntegrationTests.swift in Sources */,

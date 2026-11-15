@@ -8,8 +8,6 @@ Unreleased (ztron fork)
 * Add `Connection.recursiveTriggers` and the `printf` and `format` SQL function builders
 * Add `Connection.legacyAlterTable`, `isInTransaction`, `foreignKeyViolations(table:)` and `isComplete(_:)`, `Statement.parameterCount`, and a public `SQLiteVersion` initializer
 * Add schema builders for columns described at run time (`ColumnSpec`), named and deferrable constraints, generated columns, `STRICT` tables, `renameColumn`, `dropColumn`, named and partial indexes, and `insert(columns:_:)`
-* Add `WindowSpec` and `WindowFrame` (`PARTITION BY`, frames) to the window functions, and `over(_:)` to turn an aggregate into a window function
-* Add `Connection.legacyAlterTable`, `isInTransaction`, `foreignKeyViolations(table:)` and `isComplete(_:)`, `Statement.parameterCount`, and a public `SQLiteVersion` initializer
 * Add a `coverage` Makefile target that gates line coverage of `Sources/` at 97.5% (90% per file), and the tests that reach it
 
 0.17.0 (20-10-2026), [diff][diff-0.17.0]
