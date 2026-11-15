@@ -1,5 +1,6 @@
 Unreleased (ztron fork)
 ========================================
+* Add composite primary keys and foreign keys of any number of columns to `TableBuilder`
 
 0.17.0 (20-10-2026), [diff][diff-0.17.0]
 ========================================

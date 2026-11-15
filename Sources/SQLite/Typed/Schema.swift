@@ -418,8 +418,22 @@ public final class TableBuilder {
         primaryKey([compositeA, expr1, expr2, expr3])
     }
 
-    fileprivate func primaryKey(_ composite: [Expressible]) {
-        definitions.append("PRIMARY KEY".prefix(composite))
+    // Disfavored so that calls with up to four typed columns keep resolving
+    // to the overloads above, as they did before this one existed.
+
+    /// Adds a `PRIMARY KEY` constraint over any number of columns.
+    ///
+    /// - Parameter columns: The columns that make up the key, in key order.
+    @_disfavoredOverload
+    public func primaryKey(_ columns: Expressible...) {
+        primaryKey(columns)
+    }
+
+    /// Adds a `PRIMARY KEY` constraint over any number of columns.
+    ///
+    /// - Parameter columns: The columns that make up the key, in key order.
+    public func primaryKey(_ columns: [Expressible]) {
+        definitions.append("PRIMARY KEY".prefix(columns))
     }
 
     public func unique(_ columns: Expressible...) {
@@ -479,6 +493,39 @@ public final class TableBuilder {
         let references = (table, ", ".join([other.0, other.1, other.2]))
 
         foreignKey(composite, references, update, delete)
+    }
+
+    public func foreignKey<T: Value, U: Value, V: Value, W: Value>(_ composite: (Expression<T>, Expression<U>, Expression<V>, Expression<W>),
+                                                                   references table: QueryType,
+                                                                   _ other: (Expression<T>, Expression<U>, Expression<V>, Expression<W>),
+                                                                   update: Dependency? = nil, delete: Dependency? = nil) {
+        let composite = ", ".join([composite.0, composite.1, composite.2, composite.3])
+        let references = (table, ", ".join([other.0, other.1, other.2, other.3]))
+
+        foreignKey(composite, references, update, delete)
+    }
+
+    /// Adds a `FOREIGN KEY` constraint over any number of columns.
+    ///
+    /// - Parameters:
+    ///
+    ///   - columns: The referencing columns of the table being built.
+    ///
+    ///   - table: The referenced table.
+    ///
+    ///   - other: The referenced columns, one for each of `columns` and in
+    ///     the same order.
+    ///
+    ///   - update: The action taken when a referenced key is updated.
+    ///
+    ///   - delete: The action taken when a referenced row is deleted.
+    ///
+    /// - Precondition: `columns` and `other` have the same number of elements.
+    public func foreignKey(_ columns: [Expressible], references table: QueryType, _ other: [Expressible],
+                           update: Dependency? = nil, delete: Dependency? = nil) {
+        precondition(columns.count == other.count)
+
+        foreignKey(", ".join(columns), (table, ", ".join(other)), update, delete)
     }
 
     fileprivate func foreignKey(_ column: Expressible, _ references: (QueryType, Expressible),

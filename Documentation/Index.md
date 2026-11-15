@@ -25,6 +25,7 @@
     - [Create Table Options](#create-table-options)
     - [Column Constraints](#column-constraints)
     - [Table Constraints](#table-constraints)
+    - [Composite Keys](#composite-keys)
   - [Inserting Rows](#inserting-rows)
     - [Handling SQLite errors](#handling-sqlite-errors)
     - [Setters](#setters)
@@ -727,6 +728,40 @@ using the following functions.
     t.foreignKey(user_id, references: users, id, delete: .setNull)
     // FOREIGN KEY("user_id") REFERENCES "users"("id") ON DELETE SET NULL
     ```
+
+### Composite Keys
+
+`primaryKey` and `foreignKey` accept any number of columns. Up to four
+columns can be passed as typed expressions (as a tuple, for `foreignKey`).
+Beyond that, or when the columns are only known at run time, pass them as
+a list of expressions.
+
+```swift
+try db.run(galleries.create { t in
+    t.column(name)
+    t.column(tool)
+    t.column(tab)
+    t.column(map)
+    t.column(game)
+    t.primaryKey(name, tool, tab, map, game)
+    t.foreignKey([tool, tab, map, game], references: tools, [name, tab, map, game],
+                 update: .cascade, delete: .cascade)
+})
+// CREATE TABLE "GALLERY" (
+//     "name" TEXT NOT NULL,
+//     "tool" TEXT NOT NULL,
+//     "tab" TEXT NOT NULL,
+//     "map" TEXT NOT NULL,
+//     "game" TEXT NOT NULL,
+//     PRIMARY KEY ("name", "tool", "tab", "map", "game"),
+//     FOREIGN KEY ("tool", "tab", "map", "game") REFERENCES "TOOL" ("name", "tab", "map", "game")
+//         ON UPDATE CASCADE ON DELETE CASCADE
+// )
+```
+
+`t.primaryKey([name, tool, tab, map, game])` builds the same key from an
+array. The two column lists of a foreign key must have the same number of
+elements.
 
 <!-- TODO
 ### Creating a Table from a Select Statement

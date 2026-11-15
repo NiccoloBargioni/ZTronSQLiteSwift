@@ -641,6 +641,21 @@ class SchemaTests: XCTestCase {
         )
     }
 
+    func test_primaryKey_withAnyNumberOfColumns_compilesPrimaryKeyExpression() {
+        XCTAssertEqual(
+            "CREATE TABLE \"table\" (PRIMARY KEY (\"int64\", \"string\", \"double\", \"date\", \"bool\"))",
+            table.create { t in t.primaryKey(int64, string, double, date, bool) }
+        )
+        XCTAssertEqual(
+            "CREATE TABLE \"table\" (PRIMARY KEY (\"int64\", \"string\", \"double\", \"date\", \"bool\", \"blob\"))",
+            table.create { t in t.primaryKey([int64, string, double, date, bool, data]) }
+        )
+        XCTAssertEqual(
+            "CREATE TABLE \"table\" (PRIMARY KEY (\"int64\" DESC, \"string\"))",
+            table.create { t in t.primaryKey(int64.desc, string) }
+        )
+    }
+
     func test_unique_compilesUniqueExpression() {
         XCTAssertEqual(
             "CREATE TABLE \"table\" (UNIQUE (\"int64\"))",
@@ -682,6 +697,101 @@ class SchemaTests: XCTestCase {
             "CREATE TABLE \"table\" (FOREIGN KEY (\"string\", \"string\", \"string\") REFERENCES \"table\" (\"string\", \"string\", \"string\"))",
             table.create { t in t.foreignKey((string, string, string), references: table, (string, string, string)) }
         )
+    }
+
+    func test_foreignKey_withFourColumnTuple_compilesForeignKeyExpression() {
+        XCTAssertEqual(
+            "CREATE TABLE \"table\" (" +
+                "FOREIGN KEY (\"string\", \"int64\", \"double\", \"bool\") " +
+                "REFERENCES \"table\" (\"string\", \"int64\", \"double\", \"bool\") ON DELETE CASCADE" +
+            ")",
+            table.create { t in
+                t.foreignKey((string, int64, double, bool), references: table, (string, int64, double, bool), delete: .cascade)
+            }
+        )
+    }
+
+    func test_foreignKey_withArrays_compilesForeignKeyExpression() {
+        XCTAssertEqual(
+            "CREATE TABLE \"table\" (FOREIGN KEY (\"stringOptional\") REFERENCES \"table\" (\"string\"))",
+            table.create { t in t.foreignKey([stringOptional], references: table, [string]) }
+        )
+        XCTAssertEqual(
+            "CREATE TABLE \"table\" (" +
+                "FOREIGN KEY (\"string\", \"int64\", \"double\", \"bool\", \"date\") " +
+                "REFERENCES \"table\" (\"string\", \"int64\", \"double\", \"bool\", \"date\") " +
+                "ON UPDATE RESTRICT ON DELETE SET DEFAULT" +
+            ")",
+            table.create { t in
+                t.foreignKey([string, int64, double, bool, date], references: qualifiedTable,
+                             [string, int64, double, bool, date], update: .restrict, delete: .setDefault)
+            }
+        )
+    }
+
+    func test_create_withCompositeKeysOfAnyArity_compilesCreateTableExpression() {
+        let name = SQLite.Expression<String>("name")
+        let tool = SQLite.Expression<String>("tool")
+        let tab = SQLite.Expression<String>("tab")
+        let map = SQLite.Expression<String>("map")
+        let game = SQLite.Expression<String>("game")
+
+        XCTAssertEqual(
+            "CREATE TABLE \"GALLERY\" (" +
+                "\"name\" TEXT NOT NULL, " +
+                "\"tool\" TEXT NOT NULL, " +
+                "\"tab\" TEXT NOT NULL, " +
+                "\"map\" TEXT NOT NULL, " +
+                "\"game\" TEXT NOT NULL, " +
+                "PRIMARY KEY (\"name\", \"tool\", \"tab\", \"map\", \"game\"), " +
+                "FOREIGN KEY (\"tool\", \"tab\", \"map\", \"game\") REFERENCES \"TOOL\" (\"name\", \"tab\", \"map\", \"game\") " +
+                "ON UPDATE CASCADE ON DELETE CASCADE" +
+            ")",
+            Table("GALLERY").create { t in
+                t.column(name)
+                t.column(tool)
+                t.column(tab)
+                t.column(map)
+                t.column(game)
+                t.primaryKey(name, tool, tab, map, game)
+                t.foreignKey([tool, tab, map, game], references: Table("TOOL"), [name, tab, map, game],
+                             update: .cascade, delete: .cascade)
+            }
+        )
+    }
+
+    func test_foreignKey_withFiveColumns_isEnforcedByTheDatabase() throws {
+        let db = try Connection()
+        db.foreignKeys = true
+        let galleries = Table("GALLERY")
+        let images = Table("IMAGE")
+        let gallery = SQLite.Expression<String>("gallery")
+        let key = ["name", "tool", "tab", "map", "game"].map { SQLite.Expression<String>($0) }
+        let reference = [gallery] + key.dropFirst()
+
+        try db.run(galleries.create { t in
+            key.forEach { t.column($0) }
+            t.primaryKey(key)
+        })
+        try db.run(images.create { t in
+            reference.forEach { t.column($0) }
+            t.foreignKey(reference, references: galleries, key, update: .cascade, delete: .cascade)
+        })
+        try db.run(galleries.insert(key.map { $0 <- "a" }))
+        try db.run(images.insert(reference.map { $0 <- "a" }))
+
+        XCTAssertThrowsError(try db.run(images.insert([gallery <- "b"] + key.dropFirst().map { $0 <- "a" }))) { error in
+            guard case let Result.error(message, code) = error else {
+                return XCTFail("unexpected error: \(error)")
+            }
+            XCTAssertEqual(19, code) // SQLITE_CONSTRAINT
+            XCTAssertEqual("FOREIGN KEY constraint failed", message)
+        }
+
+        try db.run(galleries.update(key[0] <- "c"))
+        XCTAssertEqual("c", try db.scalar(images.select(gallery)))
+        try db.run(galleries.delete())
+        XCTAssertEqual(0, try db.scalar(images.count))
     }
 
     func test_addColumn_compilesAlterTableExpression() {
