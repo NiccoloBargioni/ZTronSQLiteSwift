@@ -70,6 +70,7 @@
     - [Indexes](#indexes)
       - [Creating Indexes](#creating-indexes)
       - [Dropping Indexes](#dropping-indexes)
+    - [Describing a Schema at Run Time](#describing-a-schema-at-run-time)
     - [Migrations and Schema Versioning](#migrations-and-schema-versioning)
   - [Custom Types](#custom-types)
     - [Date-Time Values](#date-time-values)
@@ -1771,6 +1772,89 @@ The `dropIndex` function has one additional parameter, `ifExists`, which
 try db.run(users.dropIndex(email, ifExists: true))
 // DROP INDEX IF EXISTS "index_users_on_email"
 ```
+
+### Describing a Schema at Run Time
+
+The functions above take a column's type from an `Expression`. A schema tool
+that reads its tables from data only has names and declared types. The
+following functions accept those, and add the clauses such a tool needs.
+
+A `ColumnSpec` describes a column. `TableBuilder.column` and
+`Table.addColumn` accept it in place of an expression.
+
+```swift
+let rating = ColumnSpec(
+    "rating", datatype: "REAL",
+    references: ColumnReference(ratings, id, delete: .setNull, deferrable: .initiallyDeferred)
+)
+
+try db.run(galleries.addColumn(rating))
+// ALTER TABLE "GALLERY" ADD COLUMN "rating" REAL
+//     REFERENCES "RATING" ("id") ON DELETE SET NULL DEFERRABLE INITIALLY DEFERRED
+```
+
+A `ColumnSpec` takes the parameters of the typed `column` function
+(`primaryKey`, `null`, `unique`, `check`, `defaultValue`, `collate`), plus
+`generatedAs` and `stored` for a [generated
+column](https://www.sqlite.org/gencol.html) and `references` for a foreign
+key whose `ON UPDATE` and `ON DELETE` actions can be given and whose check
+can be deferred. The `datatype` is written into the statement as it is, so
+it must not come from untrusted input.
+
+Table constraints can be named, a foreign key can be deferred, and a table
+can be [`STRICT`](https://www.sqlite.org/stricttables.html).
+
+```swift
+try db.run(Table("new__GALLERY").create(strict: true) { t in
+    t.column(ColumnSpec("name", datatype: "TEXT", null: false))
+    t.column(ColumnSpec("tool", datatype: "TEXT", null: false))
+    t.column(ColumnSpec("position", datatype: "INT", null: false))
+    t.column(ColumnSpec("code", datatype: "TEXT", generatedAs: name.uppercaseString, stored: true))
+    t.check(position >= 0, name: "gallery_position_gte_0")
+    t.unique([tool, position], name: "gallery_tool_position_uniq")
+    t.primaryKey([name, tool])
+    t.foreignKey([tool], references: tools, [name], update: .cascade, delete: .cascade,
+                 deferrable: .initiallyDeferred, name: "gallery_tool_fk")
+})
+// CREATE TABLE "new__GALLERY" (
+//     "name" TEXT NOT NULL,
+//     "tool" TEXT NOT NULL,
+//     "position" INT NOT NULL,
+//     "code" TEXT GENERATED ALWAYS AS (upper("name")) STORED,
+//     CONSTRAINT "gallery_position_gte_0" CHECK ("position" >= 0),
+//     CONSTRAINT "gallery_tool_position_uniq" UNIQUE ("tool", "position"),
+//     PRIMARY KEY ("name", "tool"),
+//     CONSTRAINT "gallery_tool_fk" FOREIGN KEY ("tool") REFERENCES "TOOL" ("name")
+//         ON UPDATE CASCADE ON DELETE CASCADE DEFERRABLE INITIALLY DEFERRED
+// ) STRICT
+```
+
+Columns can be renamed and dropped, an index gets the name we give it and
+can be partial, and `insert(columns:_:)` copies the rows of a query into the
+named columns.
+
+```swift
+try db.run(galleries.renameColumn(position, to: Expression<Int>("ordinal")))
+// ALTER TABLE "GALLERY" RENAME COLUMN "position" TO "ordinal"
+
+try db.run(galleries.dropColumn(assetsImageName))
+// ALTER TABLE "GALLERY" DROP COLUMN "assetsImageName"
+
+try db.run(galleries.createIndex(named: "gallery_tool_position_uniq", on: [tool, position.desc],
+                                 unique: true, where: position >= 0))
+// CREATE UNIQUE INDEX "gallery_tool_position_uniq" ON "GALLERY" ("tool", "position" DESC)
+//     WHERE ("position" >= 0)
+
+try db.run(galleries.dropIndex(named: "gallery_tool_position_uniq", ifExists: true))
+// DROP INDEX IF EXISTS "gallery_tool_position_uniq"
+
+let copied = try db.run(Table("new__GALLERY").insert(columns: [name, position], galleries.select(name, position)))
+// INSERT INTO "new__GALLERY" ("name", "position") SELECT "name", "position" FROM "GALLERY"
+```
+
+These functions build statements and do not check the version of SQLite
+that runs them: `RENAME COLUMN` needs SQLite 3.25, generated columns 3.31,
+`DROP COLUMN` 3.35 and `STRICT` tables 3.37.
 
 ### Migrations and Schema Versioning
 

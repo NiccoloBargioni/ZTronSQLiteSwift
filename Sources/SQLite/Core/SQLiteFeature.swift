@@ -5,6 +5,8 @@ enum SQLiteFeature {
     case sqliteSchemaTable          // sqlite_master => sqlite_schema
     case renameColumn               // ALTER TABLE ... RENAME COLUMN
     case dropColumn                 // ALTER TABLE ... DROP COLUMN
+    case generatedColumns           // GENERATED ALWAYS AS (...)
+    case strictTables               // CREATE TABLE ... STRICT
 
     func isSupported(by version: SQLiteVersion) -> Bool {
         switch self {
@@ -14,6 +16,10 @@ enum SQLiteFeature {
             return version >= .init(major: 3, minor: 25)
         case .dropColumn:
             return version >= .init(major: 3, minor: 35)
+        case .generatedColumns:
+            return version >= .init(major: 3, minor: 31)
+        case .strictTables:
+            return version >= .init(major: 3, minor: 37)
         }
     }
 }

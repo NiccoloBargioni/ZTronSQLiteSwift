@@ -1,5 +1,6 @@
 Unreleased (ztron fork)
 ========================================
+* Add schema builders for columns described at run time (`ColumnSpec`), named and deferrable constraints, generated columns, `STRICT` tables, `renameColumn`, `dropColumn`, named and partial indexes, and `insert(columns:_:)`
 * Add composite primary keys and foreign keys of any number of columns to `TableBuilder`
 * Add `Connection.recursiveTriggers` and the `printf` and `format` SQL function builders
 * Add `caseWhen`, `case` and `iif` builders for `CASE` expressions

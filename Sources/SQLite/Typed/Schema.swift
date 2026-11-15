@@ -225,7 +225,7 @@ extension VirtualTable {
 
 public final class TableBuilder {
 
-    fileprivate var definitions = [Expressible]()
+    var definitions = [Expressible]()
 
     public func column<V: Value>(_ name: Expression<V>, unique: Bool = false, check: Expression<Bool>? = nil,
                                  defaultValue: Expression<V>? = nil) {
@@ -542,6 +542,8 @@ public final class TableBuilder {
 
 }
 
+extension TableBuilder.Dependency: Sendable {}
+
 public enum PrimaryKey: Sendable {
 
     case `default`
@@ -577,7 +579,7 @@ extension Module: Expressible {
 
 // MARK: - Private
 
-private extension QueryType {
+extension QueryType {
 
     func create(_ identifier: String, _ name: Expressible, _ modifier: Modifier?, _ ifNotExists: Bool) -> Expressible {
         let clauses: [Expressible?] = [
@@ -591,7 +593,7 @@ private extension QueryType {
         return " ".join(clauses.compactMap { $0 })
     }
 
-    func rename(to: Self) -> String {
+    fileprivate func rename(to: Self) -> String {
         " ".join([
             Expression<Void>(literal: "ALTER TABLE"),
             tableName(),
@@ -613,9 +615,11 @@ private extension QueryType {
 }
 
 // swiftlint:disable:next function_parameter_count
-private func definition(_ column: Expressible, _ datatype: String, _ primaryKey: PrimaryKey?, _ null: Bool,
-                        _ unique: Bool, _ check: Expressible?, _ defaultValue: Expressible?,
-                        _ references: (QueryType, Expressible)?, _ collate: Collation?) -> Expressible {
+func definition(_ column: Expressible, _ datatype: String, _ primaryKey: PrimaryKey?, _ null: Bool,
+                _ unique: Bool, _ check: Expressible?, _ defaultValue: Expressible?,
+                _ references: (QueryType, Expressible)?, _ collate: Collation?,
+                generated: Expressible? = nil, update: TableBuilder.Dependency? = nil,
+                delete: TableBuilder.Dependency? = nil, deferrable: Deferrable? = nil) -> Expressible {
     let clauses: [Expressible?] = [
         column,
         Expression<Void>(literal: datatype),
@@ -624,22 +628,29 @@ private func definition(_ column: Expressible, _ datatype: String, _ primaryKey:
         unique ? Expression<Void>(literal: "UNIQUE") : nil,
         check.map { " ".join([Expression<Void>(literal: "CHECK"), $0]) },
         defaultValue.map { "DEFAULT".prefix($0) },
-        references.map(reference),
+        generated,
+        references.map { reference($0, update: update, delete: delete, deferrable: deferrable) },
         collate.map { " ".join([Expression<Void>(literal: "COLLATE"), $0]) }
     ]
 
     return " ".join(clauses.compactMap { $0 })
 }
 
-private func reference(_ primary: (QueryType, Expressible)) -> Expressible {
-    " ".join([
+func reference(_ primary: (QueryType, Expressible), update: TableBuilder.Dependency? = nil,
+               delete: TableBuilder.Dependency? = nil, deferrable: Deferrable? = nil) -> Expressible {
+    let clauses: [Expressible?] = [
         Expression<Void>(literal: "REFERENCES"),
         primary.0.tableName(qualified: false),
-        "".wrap(primary.1) as Expression<Void>
-    ])
+        "".wrap(primary.1) as Expression<Void>,
+        update.map { Expression<Void>(literal: "ON UPDATE \($0.rawValue)") },
+        delete.map { Expression<Void>(literal: "ON DELETE \($0.rawValue)") },
+        deferrable.map { Expression<Void>(literal: $0.rawValue) }
+    ]
+
+    return " ".join(clauses.compactMap { $0 })
 }
 
-private enum Modifier: String, Sendable {
+enum Modifier: String, Sendable {
 
     case unique = "UNIQUE"
 
