@@ -7,6 +7,16 @@ A type-safe, [Swift][]-language layer over [SQLite3][].
 [SQLite.swift][] provides compile-time confidence in SQL statement
 syntax _and_ intent.
 
+> **ZTronSQLiteSwift** is a fork of SQLite.swift at upstream `master` (`fa0763a`). The module
+> and the products keep their names (`SQLite`, `SQLite-Dynamic`), and nothing that exists
+> upstream changed signature or behaviour. The fork adds composite keys of any arity, triggers,
+> window specifications, `CASE` and `iif`, row values, the `recursive_triggers` pragma,
+> `printf`, connection and statement state for schema tools, and schema builders for columns
+> described at run time; see "Unreleased (ztron fork)" in [CHANGELOG.md](CHANGELOG.md).
+> A dependent package writes `.product(name: "SQLite", package: "ZTronSQLiteSwift")`, and no
+> package in the same graph may also depend on upstream SQLite.swift, because two modules
+> named `SQLite` cannot be linked together.
+
 ## Features
 
  - A pure-Swift interface
