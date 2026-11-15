@@ -16,6 +16,13 @@ else
 endif
 XCBEAUTIFY_URL=https://github.com/cpisciotta/xcbeautify/releases/download/$(XCBEAUTIFY_VERSION)/xcbeautify-$(XCBEAUTIFY_VERSION)-$(XCBEAUTIFY_PLATFORM)
 CURL_OPTS=--fail --silent -L --retry 3
+COVERAGE_TOTAL_MIN=97.5
+COVERAGE_FILE_MIN=90
+ifeq ($(shell uname), Linux)
+	LLVM_COV=llvm-cov
+else
+	LLVM_COV=xcrun llvm-cov
+endif
 
 ifeq ($(BUILD_SCHEME),SQLite iOS)
 	BUILD_ARGUMENTS = -scheme "$(BUILD_SCHEME)" -destination "platform=iOS Simulator,name=$(IOS_SIMULATOR),OS=$(IOS_VERSION)"
@@ -47,6 +54,26 @@ repl:
 sloc:
 	@zsh -c "grep -vE '^ *//|^$$' Sources/**/*.{swift,h} | wc -l"
 
+# Line coverage gate for the files under Sources/: fails below
+# COVERAGE_TOTAL_MIN in total or below COVERAGE_FILE_MIN for any single file.
+coverage:
+	swift test --enable-code-coverage
+	@set -e; \
+	CODECOV=$$(dirname "$$(swift test --show-codecov-path)"); \
+	BINARY=$$(find "$$(dirname "$$CODECOV")" -maxdepth 1 -name '*.xctest' | head -1); \
+	if [ -d "$$BINARY" ]; then BINARY=$$(find "$$BINARY/Contents/MacOS" -type f | head -1); fi; \
+	$(LLVM_COV) report "$$BINARY" -instr-profile "$$CODECOV/default.profdata" \
+		-ignore-filename-regex='(\.build|Tests)/' | \
+	awk -v total=$(COVERAGE_TOTAL_MIN) -v file=$(COVERAGE_FILE_MIN) ' \
+		NF >= 10 && $$1 != "Filename" { \
+			cover = $$(NF-3); sub("%", "", cover); \
+			printf "%-44s %6s lines %5s missed %7s%%\n", $$1, $$(NF-5), $$(NF-4), cover; \
+			if ($$1 == "TOTAL") { \
+				if (cover + 0 < total) { failed = 1; print "FAIL: total line coverage " cover "% is below " total "%" } \
+			} else if (cover + 0 < file) { failed = 1; print "FAIL: " $$1 " is below " file "%" } \
+		} \
+		END { exit failed }'
+
 $(SWIFTLINT):
 	set -e ; \
 	curl $(CURL_OPTS) $(SWIFTLINT_URL) -o swiftlint.zip; \
@@ -73,4 +100,4 @@ $(XCBEAUTIFY):
 	mkdir -p bin; \
 	mv release/xcbeautify $@ && rm -f $$FILE;
 
-.PHONY: test clean repl sloc
+.PHONY: test clean repl sloc coverage
