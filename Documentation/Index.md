@@ -45,6 +45,7 @@
           - [Infix Filter Operators](#infix-filter-operators)
           - [Prefix Filter Operators](#prefix-filter-operators)
           - [Filtering Functions](#filtering-functions)
+        - [Row Values](#row-values)
       - [Sorting Rows](#sorting-rows)
       - [Limiting and Paging Results](#limiting-and-paging-results)
       - [Recursive and Hierarchical Queries](#recursive-and-hierarchical-queries)
@@ -1187,6 +1188,36 @@ equate or compare different types will prevent compilation.
 | `glob`     | `String -> Bool`        | `GLOB`  |
 | `match`    | `String -> Bool`        | `MATCH` |
 | `contains` | `(Array<T>, T) -> Bool` | `IN`    |
+
+
+##### Row Values
+
+A [row value](https://www.sqlite.org/rowvalue.html) compares several columns
+as a unit. `RowValue` wraps the columns. Its `in` function checks them against
+the rows of a subquery or against a list of other row values, and its `==`
+operator compares them with another row value or with the first row of a
+subquery.
+
+```swift
+let name = Expression<String>("name")
+let tool = Expression<String>("tool")
+
+let subgalleries = Table("HAS_SUBGALLERY")
+let slave = Expression<String>("slave")
+
+galleries.filter(RowValue(name, tool).in(subgalleries.select(slave, tool)))
+// SELECT * FROM "GALLERY" WHERE (("name", "tool") IN (SELECT "slave", "tool" FROM "HAS_SUBGALLERY"))
+
+galleries.filter(RowValue(name, tool).in([RowValue("first", "x"), RowValue("second", "y")]))
+// SELECT * FROM "GALLERY" WHERE (("name", "tool") IN (VALUES ('first', 'x'), ('second', 'y')))
+
+galleries.filter(RowValue(name, tool) == RowValue("first", "x"))
+// SELECT * FROM "GALLERY" WHERE (("name", "tool") = ('first', 'x'))
+```
+
+> _Note:_ Both sides of the comparison must have the same number of elements.
+> SQLite.swift cannot check that when the expression is built. SQLite reports
+> a mismatch when the statement is prepared.
 
 
 <!-- TODO
