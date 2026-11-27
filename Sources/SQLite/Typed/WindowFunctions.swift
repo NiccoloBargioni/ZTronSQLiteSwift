@@ -25,12 +25,23 @@ private enum WindowFunction: String, Sendable {
 
 /// Builds `<function> OVER (<spec>)`.
 private func window<T>(_ function: Expressible, over spec: WindowSpec) -> Expression<T> {
-    Expression(" ".join([function, "OVER ".wrap(spec) as Expression<Void>]).expression)
+    Expression(" ".join([function, "OVER ".wrap(spec.expression) as Expression<Void>]).expression)
 }
 
 /// The arguments of `lag` and `lead`: the value, the offset and, if given, the default.
 private func offsetArguments(_ value: Expressible, _ offset: Int, _ default: Expressible?) -> [Expressible] {
     [value, Expression<Void>(literal: "\(offset)")] + (`default`.map { [Expression<Void>(literal: $0.asSQL())] } ?? [])
+}
+
+/// The same for the `WindowSpec` overloads. A default that is not of the value's type is cast to
+/// it, so that the function has one type also where it falls back to the default.
+private func offsetArguments<V: Value>(_ value: Expressible, _ offset: Int, _ default: Expressible?,
+                                       typed _: V.Type) -> [Expressible] {
+    guard let fallback = `default` else { return offsetArguments(value, offset, nil) }
+    let isTyped = fallback is V || fallback is Expression<V> || fallback is Expression<V?>
+    let literal = fallback.asSQL()
+    return [value, Expression<Void>(literal: "\(offset)"),
+            Expression<Void>(literal: isTyped ? literal : "CAST (\(literal) AS \(V.declaredDatatype))")]
 }
 
 // MARK: - Window Specification
@@ -44,8 +55,10 @@ private func offsetArguments(_ value: Expressible, _ offset: Int, _ default: Exp
 ///     // GROUPS BETWEEN 1 PRECEDING AND 1 FOLLOWING EXCLUDE CURRENT ROW
 ///
 /// See <https://www.sqlite.org/windowfunctions.html#frame_specifications>.
-/// SQLite reports a frame it does not accept, such as one that ends before it
-/// starts, when the statement is prepared.
+/// SQLite reports a frame it does not accept, such as `CURRENT ROW` to
+/// `1 PRECEDING`, when the statement is prepared. A negative offset is reported
+/// then too, as a syntax error near `negative_frame_offset`. A frame such as
+/// `1 PRECEDING` to `2 PRECEDING` is accepted and is empty.
 public struct WindowFrame: Equatable, Sendable {
     /// What the bounds of a frame count.
     public enum Unit: String, Sendable {
@@ -82,14 +95,20 @@ public struct WindowFrame: Equatable, Sendable {
             case .unboundedPreceding:
                 return "UNBOUNDED PRECEDING"
             case .preceding(let offset):
-                return "\(offset) PRECEDING"
+                return "\(offset)\(Self.marker(offset)) PRECEDING"
             case .currentRow:
                 return "CURRENT ROW"
             case .following(let offset):
-                return "\(offset) FOLLOWING"
+                return "\(offset)\(Self.marker(offset)) FOLLOWING"
             case .unboundedFollowing:
                 return "UNBOUNDED FOLLOWING"
             }
+        }
+
+        /// SQLite checks a frame offset only when the statement runs. A negative offset is followed by a
+        /// word that makes the frame a syntax error, so that it is reported when the statement is prepared.
+        private static func marker(_ offset: Int) -> String {
+            offset < 0 ? " negative_frame_offset" : ""
         }
     }
 
@@ -219,8 +238,12 @@ public struct WindowFrame: Equatable, Sendable {
 ///     WindowSpec(orderBy: [position.desc], frame: .rows(.unboundedPreceding, .currentRow))
 ///     // ORDER BY "position" DESC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
 ///
+/// A specification is not an expression, so it is not `Expressible`: it cannot be
+/// passed where an expression goes, such as the ordering expression of
+/// `lag(offset:default:_:)`, where it would read `ORDER BY PARTITION BY`.
+///
 /// See <https://www.sqlite.org/windowfunctions.html>.
-public struct WindowSpec: Expressible, Sendable {
+public struct WindowSpec: Sendable {
     /// The expressions that split the rows into partitions. A window function
     /// is computed separately for each partition.
     public var partitionBy: [Expressible]
@@ -254,6 +277,8 @@ public struct WindowSpec: Expressible, Sendable {
         self.frame = frame
     }
 
+    /// What the specification writes between the parentheses of `OVER`: the
+    /// `PARTITION BY` and `ORDER BY` clauses and the frame, or nothing.
     public var expression: Expression<Void> {
         let clauses: [Expressible?] = [
             partitionBy.isEmpty ? nil : " ".join([Expression<Void>(literal: "PARTITION BY"), ", ".join(partitionBy)]),
@@ -269,7 +294,13 @@ public struct WindowSpec: Expressible, Sendable {
 
 extension ExpressionType where UnderlyingType: Value {
     /// Builds a copy of the expression followed by an `OVER` clause, which
-    /// turns an aggregate function into a window function.
+    /// turns a built-in aggregate function into a window function.
+    ///
+    /// SQLite windows its built-in aggregates and the aggregate window
+    /// functions registered with `sqlite3_create_window_function`. An aggregate
+    /// made with `Connection.createAggregation` is an ordinary aggregate: SQLite
+    /// refuses it under `OVER` with "may not be used as a window function" when
+    /// the statement is prepared.
     ///
     ///     let gallery = Expression<String>("gallery")
     ///     count(*).over()
@@ -289,7 +320,13 @@ extension ExpressionType where UnderlyingType: Value {
 
 extension ExpressionType where UnderlyingType: _OptionalType, UnderlyingType.WrappedType: Value {
     /// Builds a copy of the expression followed by an `OVER` clause, which
-    /// turns an aggregate function into a window function.
+    /// turns a built-in aggregate function into a window function.
+    ///
+    /// SQLite windows its built-in aggregates and the aggregate window
+    /// functions registered with `sqlite3_create_window_function`. An aggregate
+    /// made with `Connection.createAggregation` is an ordinary aggregate: SQLite
+    /// refuses it under `OVER` with "may not be used as a window function" when
+    /// the statement is prepared.
     ///
     ///     let position = Expression<Int>("position")
     ///     let size = Expression<Int>("size")
@@ -314,15 +351,20 @@ extension ExpressionType where UnderlyingType: Value {
     /// - Parameter orderBy: Expression to evaluate window order
     /// - Returns: An expression returning `lag(self, offset, default) OVER (ORDER BY {orderBy})` window function
     public func lag(offset: Int = 0, default: Expressible? = nil, _ orderBy: Expressible) -> Expression<UnderlyingType> {
-        lag(offset: offset, default: `default`, WindowSpec(orderBy: [orderBy]))
+        WindowFunction.lag.over(offsetArguments(self, offset, `default`), WindowSpec(orderBy: [orderBy]))
     }
 
     /// Builds a copy of the expression with `lag(self, offset, default) OVER ({spec})` window function
     ///
+    /// The offset defaults to 1, the previous row, unlike the `orderBy` overload, which keeps an
+    /// offset of 0. The result is optional because SQLite returns NULL where that row does not
+    /// exist and no default is given. A default that is not of the expression's type, such as
+    /// `0` for a `Double` expression, is cast to that type, so that the result has one type.
+    ///
     /// - Parameter spec: The window to evaluate the function over
     /// - Returns: An expression returning `lag(self, offset, default) OVER ({spec})` window function
-    public func lag(offset: Int = 0, default: Expressible? = nil, _ spec: WindowSpec) -> Expression<UnderlyingType> {
-        WindowFunction.lag.over(offsetArguments(self, offset, `default`), spec)
+    public func lag(offset: Int = 1, default: Expressible? = nil, _ spec: WindowSpec) -> Expression<UnderlyingType?> {
+        WindowFunction.lag.over(offsetArguments(self, offset, `default`, typed: UnderlyingType.self), spec)
     }
 
     /// Builds a copy of the expression with `lead(self, offset, default) OVER (ORDER BY {orderBy})` window function
@@ -330,15 +372,20 @@ extension ExpressionType where UnderlyingType: Value {
     /// - Parameter orderBy: Expression to evaluate window order
     /// - Returns: An expression returning `lead(self, offset, default) OVER (ORDER BY {orderBy})` window function
     public func lead(offset: Int = 0, default: Expressible? = nil, _ orderBy: Expressible) -> Expression<UnderlyingType> {
-        lead(offset: offset, default: `default`, WindowSpec(orderBy: [orderBy]))
+        WindowFunction.lead.over(offsetArguments(self, offset, `default`), WindowSpec(orderBy: [orderBy]))
     }
 
     /// Builds a copy of the expression with `lead(self, offset, default) OVER ({spec})` window function
     ///
+    /// The offset defaults to 1, the next row, unlike the `orderBy` overload, which keeps an
+    /// offset of 0. The result is optional because SQLite returns NULL where that row does not
+    /// exist and no default is given. A default that is not of the expression's type, such as
+    /// `0` for a `Double` expression, is cast to that type, so that the result has one type.
+    ///
     /// - Parameter spec: The window to evaluate the function over
     /// - Returns: An expression returning `lead(self, offset, default) OVER ({spec})` window function
-    public func lead(offset: Int = 0, default: Expressible? = nil, _ spec: WindowSpec) -> Expression<UnderlyingType> {
-        WindowFunction.lead.over(offsetArguments(self, offset, `default`), spec)
+    public func lead(offset: Int = 1, default: Expressible? = nil, _ spec: WindowSpec) -> Expression<UnderlyingType?> {
+        WindowFunction.lead.over(offsetArguments(self, offset, `default`, typed: UnderlyingType.self), spec)
     }
 
     /// Builds a copy of the expression with `first_value(self) OVER (ORDER BY {orderBy})` window function
@@ -346,14 +393,17 @@ extension ExpressionType where UnderlyingType: Value {
     /// - Parameter orderBy: Expression to evaluate window order
     /// - Returns: An expression returning `first_value(self) OVER (ORDER BY {orderBy})` window function
     public func firstValue(_ orderBy: Expressible) -> Expression<UnderlyingType> {
-        firstValue(WindowSpec(orderBy: [orderBy]))
+        WindowFunction.first_value.over([self], WindowSpec(orderBy: [orderBy]))
     }
 
     /// Builds a copy of the expression with `first_value(self) OVER ({spec})` window function
     ///
+    /// The result is optional because SQLite returns NULL where the frame holds no such row, such
+    /// as over an empty frame.
+    ///
     /// - Parameter spec: The window to evaluate the function over
     /// - Returns: An expression returning `first_value(self) OVER ({spec})` window function
-    public func firstValue(_ spec: WindowSpec) -> Expression<UnderlyingType> {
+    public func firstValue(_ spec: WindowSpec) -> Expression<UnderlyingType?> {
         WindowFunction.first_value.over([self], spec)
     }
 
@@ -362,14 +412,17 @@ extension ExpressionType where UnderlyingType: Value {
     /// - Parameter orderBy: Expression to evaluate window order
     /// - Returns: An expression returning `last_value(self) OVER (ORDER BY {orderBy})` window function
     public func lastValue(_ orderBy: Expressible) -> Expression<UnderlyingType> {
-        lastValue(WindowSpec(orderBy: [orderBy]))
+        WindowFunction.last_value.over([self], WindowSpec(orderBy: [orderBy]))
     }
 
     /// Builds a copy of the expression with `last_value(self) OVER ({spec})` window function
     ///
+    /// The result is optional because SQLite returns NULL where the frame holds no such row, such
+    /// as over an empty frame.
+    ///
     /// - Parameter spec: The window to evaluate the function over
     /// - Returns: An expression returning `last_value(self) OVER ({spec})` window function
-    public func lastValue(_ spec: WindowSpec) -> Expression<UnderlyingType> {
+    public func lastValue(_ spec: WindowSpec) -> Expression<UnderlyingType?> {
         WindowFunction.last_value.over([self], spec)
     }
 
@@ -379,15 +432,18 @@ extension ExpressionType where UnderlyingType: Value {
     /// - Parameter orderBy: Expression to evaluate window order
     /// - Returns: An expression returning `nth_value(self) OVER (ORDER BY {orderBy})` window function
     public func value(_ index: Int, _ orderBy: Expressible) -> Expression<UnderlyingType> {
-        value(index, WindowSpec(orderBy: [orderBy]))
+        WindowFunction.nth_value.over([self, Expression<Void>(literal: "\(index)")], WindowSpec(orderBy: [orderBy]))
     }
 
     /// Builds a copy of the expression with `nth_value(self) OVER ({spec})` window function
     ///
+    /// The result is optional because SQLite returns NULL where the frame holds fewer than
+    /// `index` rows, such as over an empty frame.
+    ///
     /// - Parameter index: Row N of the window frame to return
     /// - Parameter spec: The window to evaluate the function over
     /// - Returns: An expression returning `nth_value(self) OVER ({spec})` window function
-    public func value(_ index: Int, _ spec: WindowSpec) -> Expression<UnderlyingType> {
+    public func value(_ index: Int, _ spec: WindowSpec) -> Expression<UnderlyingType?> {
         WindowFunction.nth_value.over([self, Expression<Void>(literal: "\(index)")], spec)
     }
 }

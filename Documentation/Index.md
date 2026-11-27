@@ -1734,7 +1734,10 @@ try db.run(users.createIndex(email))
 ```
 
 The index name is generated automatically based on the table and column
-names.
+names. When an indexed expression binds values, such as a `caseWhen`, the name
+also ends in a digest of those values, so that indexes on expressions that
+differ only in their values get names of their own. Use
+`createIndex(named:on:)` to choose the name yourself.
 
 The `createIndex` function has a couple default parameters we can override.
 
@@ -1849,8 +1852,9 @@ try db.run(galleries.createIndex(named: "gallery_tool_position_uniq", on: [tool,
 try db.run(galleries.dropIndex(named: "gallery_tool_position_uniq", ifExists: true))
 // DROP INDEX IF EXISTS "gallery_tool_position_uniq"
 
-let copied = try db.run(Table("new__GALLERY").insert(columns: [name, position], galleries.select(name, position)))
-// INSERT INTO "new__GALLERY" ("name", "position") SELECT "name", "position" FROM "GALLERY"
+let copied = try db.run(Table("new__GALLERY").insert(columns: [name, tool, position],
+                                                     galleries.select(name, tool, position)))
+// INSERT INTO "new__GALLERY" ("name", "tool", "position") SELECT "name", "tool", "position" FROM "GALLERY"
 ```
 
 These functions build statements and do not check the version of SQLite
@@ -1901,6 +1905,12 @@ try db.run(galleries.createTrigger("cascade_master_delete", .after, .delete) {
 try db.run(labels.dropTrigger("forbid_label_on_video", ifExists: true))
 // DROP TRIGGER IF EXISTS "forbid_label_on_video"
 ```
+
+A temporary trigger is in the `temp` database, whatever the database of its
+table, so it is dropped with `dropTrigger(_:temporary: true)`. A `RAISE`
+message that contains a NUL character needs SQLite 3.47.0 or later:
+SQLite.swift writes the NUL as `char(0)`, and older versions of SQLite accept
+only a string literal there.
 
 ### Migrations and Schema Versioning
 
@@ -2207,23 +2217,29 @@ have been surfaced in and type-audited for SQLite.swift.
 
 The `printf` function builds a call to SQLite’s
 [`printf`](https://sqlite.org/printf.html) from a format string and any
-number of expressions or values. The result is an `Expression<String>`.
+number of expressions or values. The result is an `Expression<String>`:
+SQLite can return NULL for an empty result (for an empty format string, and
+from SQLite 3.54.0 for any empty result), so the call is wrapped in
+`ifnull(…, '')` and an empty result is `''`.
 
 ```swift
 let name = Expression<String>("name")
 let position = Expression<Int>("position")
 
 printf("%s #%03d", name, position)
-// printf('%s #%03d', "name", "position")
+// ifnull(printf('%s #%03d', "name", "position"), '')
 
 for row in try db.prepare(galleries.select(printf("%s #%03d", name, position))) {
     // ...
 }
 ```
 
-The format string is bound as a parameter of the statement, never
-interpolated into it. The arguments can also be passed as an array
-(`printf("%s #%03d", [name, position])`).
+The format string is bound as a parameter like the expression's other values.
+Where the expression is written into the SQL as text, as in a trigger, a
+`CHECK`, an index or the `default:` of `lag` and `lead`, it is written as a
+quoted literal like any other value. The arguments can also be
+passed as an array (`printf("%s #%03d", [name, position])`). An argument that
+is a query is written as a subquery, in parentheses.
 
 SQLite 3.38.0 introduced `format` as the preferred name of the same function.
 `format(_:_:)` builds a call under that name; use `printf` when older versions
@@ -2270,6 +2286,17 @@ size.lag(offset: 1, window)
 // lag("size", 1) OVER (PARTITION BY "gallery" ORDER BY "position")
 ```
 
+`lag`, `lead`, `firstValue`, `lastValue` and `value` over a `WindowSpec`
+return an optional expression: SQLite returns NULL where the row they read
+does not exist, such as before the first row of a partition, unless a default
+is given. Over a `WindowSpec` the offset of `lag` and `lead` defaults to 1, the
+previous or next row, and a default of another type is cast to the type of the
+value. The overloads that take a single ordering expression keep an offset of
+0 and a non-optional result. A `WindowSpec` is not an expression, so it cannot
+be passed to them in its place: the result of an overload that takes a
+`WindowSpec` is an `Expression<T?>`, and annotating it as `Expression<T>` does
+not compile.
+
 The `over` function turns an aggregate function into a window function. Called
 without a specification, it computes the aggregate over the whole result set.
 
@@ -2280,6 +2307,10 @@ count(*).over()
 size.sum.over(WindowSpec(orderBy: [position], frame: .rows(.unboundedPreceding, .currentRow)))
 // sum("size") OVER (ORDER BY "position" ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
 ```
+
+`over` works on SQLite's built-in aggregates. An aggregate made with
+`createAggregation` cannot be used as a window function: SQLite refuses the
+statement when it is prepared.
 
 A windowed expression is selected and read like any other expression:
 
@@ -2306,6 +2337,12 @@ WindowFrame.rows(.preceding(1), .following(1))
 WindowFrame.groups(.unboundedPreceding, excluding: .ties)
 // GROUPS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW EXCLUDE TIES
 ```
+
+SQLite reports a frame it does not accept when the statement is prepared.
+That includes a negative offset, which SQLite.swift renders so that it is
+reported as a syntax error near `negative_frame_offset`. A frame that ends
+before it starts in offsets only, such as `.preceding(1)` to `.preceding(2)`,
+is accepted and empty.
 
 > _Note:_ `GROUPS` frames and frame exclusions require SQLite 3.28.0 or later.
 
@@ -2614,11 +2651,14 @@ Tools that run SQL they did not write themselves, such as schema migration
 tools, can inspect a statement and the state of a connection before acting.
 
   - `Statement.parameterCount` is the number of parameters a prepared
-    statement expects. `bind` traps when it is given a different number of
-    values, so compare the two first when SQL and bindings come from data.
+    statement expects. `bind` with a non-empty list of values traps when the
+    list has a different length, so compare the two first when SQL and
+    bindings come from data. An empty list neither traps nor binds: the
+    statement runs with the values bound before, NULL for any parameter that
+    was never bound.
 
     ```swift
-    let stmt = try db.prepare("INSERT INTO users (email, age) VALUES (?, ?)")
+    let stmt = try db.prepare("INSERT INTO users (email, name) VALUES (?, ?)")
     stmt.parameterCount // 2
     ```
 

@@ -742,9 +742,13 @@ extension Connection {
                 try block()
                 try self.run(commit)
             } catch {
-                try self.run(rollback)
-                if let cleanup {
-                    try self.run(cleanup)
+                // SQLite may have rolled the transaction back already, as RAISE(ROLLBACK) and
+                // ON CONFLICT ROLLBACK do; rolling back again would fail and replace `error`.
+                if self.isInTransaction {
+                    try self.run(rollback)
+                    if let cleanup {
+                        try self.run(cleanup)
+                    }
                 }
                 throw error
             }

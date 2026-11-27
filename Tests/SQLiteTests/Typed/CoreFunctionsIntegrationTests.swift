@@ -17,7 +17,7 @@ class CoreFunctionsIntegrationTests: SQLiteTestCase {
         let formatted = try db.scalar(users.select(printf("%s is %03d (%s)", email, age, "ok")))
 
         XCTAssertEqual("alice@example.com is 007 (ok)", formatted)
-        assertSQL("SELECT printf('%s is %03d (%s)', \"email\", \"age\", 'ok') FROM \"users\"")
+        assertSQL("SELECT ifnull(printf('%s is %03d (%s)', \"email\", \"age\", 'ok'), '') FROM \"users\"")
     }
 
     func test_printf_treatsFormatStringAsData() throws {
@@ -46,6 +46,6 @@ class CoreFunctionsIntegrationTests: SQLiteTestCase {
         let formatted = try db.scalar(users.select(format("%s is %03d (%s)", email, age, "ok")))
 
         XCTAssertEqual("alice@example.com is 007 (ok)", formatted)
-        assertSQL("SELECT format('%s is %03d (%s)', \"email\", \"age\", 'ok') FROM \"users\"")
+        assertSQL("SELECT ifnull(format('%s is %03d (%s)', \"email\", \"age\", 'ok'), '') FROM \"users\"")
     }
 }

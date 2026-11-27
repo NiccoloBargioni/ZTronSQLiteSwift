@@ -9,6 +9,33 @@ Unreleased (ztron fork)
 * Add `Connection.legacyAlterTable`, `isInTransaction`, `foreignKeyViolations(table:)` and `isComplete(_:)`, `Statement.parameterCount`, and a public `SQLiteVersion` initializer
 * Add schema builders for columns described at run time (`ColumnSpec`), named and deferrable constraints, generated columns, `STRICT` tables, `renameColumn`, `dropColumn`, named and partial indexes, and `insert(columns:_:)`
 * Add a `coverage` Makefile target that gates line coverage of `Sources/` at 97.5% (90% per file), and the tests that reach it
+* Fix `quote` to double a quote mark that shares a grapheme cluster with its neighbour, so it cannot end a literal or a name early (F01)
+* Make the `WindowSpec` overloads of `lag`, `lead`, `firstValue`, `lastValue` and `value` return an optional expression, since SQLite returns NULL where the row does not exist (F02; source-visible: an `Expression<T>` annotation of their result no longer compiles, and `WindowSpec` is no longer `Expressible`, so it cannot stand in for the ordering expression of the overloads that take one, where it wrote `ORDER BY PARTITION BY …`; `spec.expression` is its SQL)
+* Fix `asSQL` to substitute a binding only for a `?` that SQLite reads as a parameter, not for one in a quoted name, a string literal or a comment (F03)
+* Cast a `default` of another type to the value's type in the `WindowSpec` overloads of `lag` and `lead` (F04)
+* Fix `Row` so that a read with bound values finds the column selected with that template and those values, also under a table's name in a joined query: expressions that differ only in values read their own column. Values compare as SQLite gets them (a `Bool` as its integer, strings byte for byte). When no column has its values and several columns share its template, such a read throws `ambiguousColumn`, which names each of them with its values; an ambiguity between several templates is reported as upstream reports it. Reads without bound values, `noSuchColumn` and the keys a `Decoder` lists for a row are as upstream (F05)
+* Wrap `printf` and `format` in `ifnull(…, '')`, since SQLite can return NULL for an empty result: for an empty format string, and from SQLite 3.54.0 for any empty result (F06)
+* Fix the `insert(columns:_:)` example in Index.md, which left out the `tool` column (F07)
+* Fix `transaction` and `savepoint` to rethrow the original error when SQLite has already rolled the transaction back, as `RAISE(ROLLBACK)` does (F08)
+* Add `temporary:` to `dropTrigger`, which drops a temporary trigger from the `temp` database (F09)
+* Write infinite and NaN doubles inlined into SQL as `9e999`, `-9e999` and `NULL` instead of `inf`, `-inf` and `nan` (F10)
+* Render a negative frame offset so that SQLite rejects the statement when it is prepared instead of when it runs (F11)
+* Write a column-level `check:` in parentheses, as SQLite requires (F12)
+* Fix the `Statement.parameterCount` example in Index.md, which named a column its table does not have (F13)
+* Make the `RowValue` comparisons `in` and `==` return `Expression<Bool?>`, since SQLite can evaluate them to NULL, for an element that is NULL or a subquery without a row (F14; source-visible: an `Expression<Bool>` annotation of their result no longer compiles)
+* Fail `make coverage` when `llvm-cov` fails or prints no report (F15)
+* Add `make spm`, which runs the SPM integration package in Tests/SPM from a copy in a folder named `SQLite.swift`, so that it resolves whatever the checkout is called; Tests/SPM is unchanged, and `cd Tests/SPM && swift run` still needs a checkout named SQLite.swift (F16)
+* Write a NUL in an inlined string as `char(0)`, since SQLite reads SQL text only up to a NUL (F17)
+* Fix the doc of `RaiseAction.ignore`, which keeps the change of the row in an `AFTER` trigger (F18)
+* Fix `Select<Bool>.condition` to keep a hand-written select that starts with `SELECT EXISTS` as a subquery (F19)
+* End the generated name of an index on an expression with bound values in a digest of the expression and its values, so that such indexes do not share a name (F21; source-visible: an index created by an older build on such an expression keeps its old name, which is the new name without its last 17 characters; drop it with `dropIndex(named:)`)
+* Write a query passed to `printf`, `format` or `RowValue` as a subquery in parentheses (F22)
+* Fix the doc of `Statement.parameterCount`: `bind` with an empty list neither traps nor binds (F24)
+* Fix `make coverage` for a checkout below a folder named `.build` or ending in `Tests` (F25)
+* Compile `WindowFunctions.swift` in the SQLite visionOS framework target (F26)
+* Default the offset of the `WindowSpec` overloads of `lag` and `lead` to 1, the previous or next row (F27)
+* Return `Select<Void>` from `raiseWhen`, so that the library builds for tvOS 12 again (F28)
+* Document that an aggregate from `createAggregation` cannot be used with `over(_:)` (F29)
 
 0.17.0 (20-10-2026), [diff][diff-0.17.0]
 ========================================

@@ -261,6 +261,7 @@
 		64A8EE442B095FBB00F583F7 /* WindowFunctions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64A8EE422B095FBB00F583F7 /* WindowFunctions.swift */; };
 		64A8EE452B095FBB00F583F7 /* WindowFunctions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64A8EE422B095FBB00F583F7 /* WindowFunctions.swift */; };
 		64A8EE462B095FBB00F583F7 /* WindowFunctions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64A8EE422B095FBB00F583F7 /* WindowFunctions.swift */; };
+		64A8EE472B095FBB00F583F7 /* WindowFunctions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64A8EE422B095FBB00F583F7 /* WindowFunctions.swift */; };
 		64B8E1702B09748000545AFB /* WindowFunctionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64B8E16F2B09748000545AFB /* WindowFunctionsTests.swift */; };
 		64B8E1712B09748000545AFB /* WindowFunctionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64B8E16F2B09748000545AFB /* WindowFunctionsTests.swift */; };
 		64B8E1722B09748000545AFB /* WindowFunctionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64B8E16F2B09748000545AFB /* WindowFunctionsTests.swift */; };
@@ -1447,6 +1448,7 @@
 				DEB306CD2B61CEF500F9D46B /* Query.swift in Sources */,
 				DEB306CE2B61CEF500F9D46B /* Statement.swift in Sources */,
 				DEB306CF2B61CEF500F9D46B /* AggregateFunctions.swift in Sources */,
+				64A8EE472B095FBB00F583F7 /* WindowFunctions.swift in Sources */,
 				DEB306D02B61CEF500F9D46B /* FTS5.swift in Sources */,
 				DEB306D12B61CEF500F9D46B /* Cipher.swift in Sources */,
 				DEB306D22B61CEF500F9D46B /* Backup.swift in Sources */,

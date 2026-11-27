@@ -1,0 +1,34 @@
+diff --git a/Sources/SQLite/Typed/WindowFunctions.swift b/Sources/SQLite/Typed/WindowFunctions.swift
+index e00644c..0021542 100644
+--- a/Sources/SQLite/Typed/WindowFunctions.swift
++++ b/Sources/SQLite/Typed/WindowFunctions.swift
+@@ -269,7 +269,13 @@ public struct WindowSpec: Expressible, Sendable {
+ 
+ extension ExpressionType where UnderlyingType: Value {
+     /// Builds a copy of the expression followed by an `OVER` clause, which
+-    /// turns an aggregate function into a window function.
++    /// turns a built-in aggregate function into a window function.
++    ///
++    /// SQLite windows its built-in aggregates and the aggregate window
++    /// functions registered with `sqlite3_create_window_function`. An
++    /// aggregate made with `Connection.createAggregation` is an ordinary
++    /// aggregate: SQLite refuses it under `OVER` with "may not be used as a
++    /// window function" when the statement is prepared.
+     ///
+     ///     let gallery = Expression<String>("gallery")
+     ///     count(*).over()
+@@ -289,7 +295,13 @@ extension ExpressionType where UnderlyingType: Value {
+ 
+ extension ExpressionType where UnderlyingType: _OptionalType, UnderlyingType.WrappedType: Value {
+     /// Builds a copy of the expression followed by an `OVER` clause, which
+-    /// turns an aggregate function into a window function.
++    /// turns a built-in aggregate function into a window function.
++    ///
++    /// SQLite windows its built-in aggregates and the aggregate window
++    /// functions registered with `sqlite3_create_window_function`. An
++    /// aggregate made with `Connection.createAggregation` is an ordinary
++    /// aggregate: SQLite refuses it under `OVER` with "may not be used as a
++    /// window function" when the statement is prepared.
+     ///
+     ///     let position = Expression<Int>("position")
+     ///     let size = Expression<Int>("size")

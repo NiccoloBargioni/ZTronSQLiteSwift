@@ -1,0 +1,434 @@
+{
+ "counts": {
+  "finders_ok": 12,
+  "raw_main": 46,
+  "clusters_main": 26,
+  "found_by_both_lenses": 11,
+  "raw_gaps": 3,
+  "clusters_gaps": 3,
+  "gap_duplicates": 0,
+  "upheld": 25,
+  "rejected": 4
+ },
+ "upheld": [
+  {
+   "id": "F01",
+   "severity": "medium",
+   "title": "String.quote doubles the quote mark only when it is a Character of its own, so a quote that shares a grapheme cluster with a neighbour (U+0600 before it, U+0301 after it) ends the literal or identifier early. RAISE messages, trigger-body values and trigger names can then inject SQL into CREATE TRIGGER, or break it.",
+   "lenses": [
+    "engine"
+   ],
+   "areas": [
+    "triggers"
+   ],
+   "review": "upheld",
+   "fix_check": "passes-with-fix",
+   "command": "swift test --filter F01Tests",
+   "configuration": "default (system SQLite 3.54.0). The same 6 failures occur under --traits SQLiteSwiftCSQLite (embedded CSQLite 3.53.4), because quote() is pure Swift and does not depend on the SQLite library."
+  },
+  {
+   "id": "F02",
+   "severity": "critical",
+   "title": "The WindowSpec overloads of lag, lead, value (nth_value), firstValue and lastValue return a non-optional Expression<UnderlyingType>. SQLite returns NULL at partition edges and over empty frames, so Row.get throws on those rows and row[...] traps. The documented size.lag(offset: 1, window) crashes on the first row of every partition.",
+   "lenses": [
+    "engine",
+    "contract"
+   ],
+   "areas": [
+    "window"
+   ],
+   "review": "upheld",
+   "fix_check": "passes-with-fix",
+   "command": "swift test --filter F02Tests   (needs Tests/SQLiteTests/Verification/ChildProcessProof.swift, copied unchanged from the main checkout, in the same folder)",
+   "configuration": "default (SystemSQLite trait, system SQLite 3.54.0). Fails the same way, with the same 6 failures, under --traits SQLiteSwiftCSQLite (embedded CSQLite 3.53.4)."
+  },
+  {
+   "id": "F03",
+   "severity": "medium",
+   "title": "asSQL() treats a '?' inside a quoted identifier or string literal as a placeholder, so every builder that renders such a name or literal aborts with \"not enough bindings for expression\"",
+   "lenses": [
+    "engine",
+    "contract"
+   ],
+   "areas": [
+    "triggers",
+    "schema",
+    "window"
+   ],
+   "review": "upheld",
+   "fix_check": "passes-with-fix",
+   "command": "swift test --filter F03Tests",
+   "configuration": "default trait SystemSQLite (system SQLite 3.54.0, test bundle links /usr/lib/libsqlite3.dylib). It fails the same way with --traits SQLiteSwiftCSQLite (embedded CSQLite 3.53.4; there the bundle does not link libsqlite3). The defect is in the library's own SQL rendering, so it does not depend on the SQLite version."
+  },
+  {
+   "id": "F04",
+   "severity": "medium",
+   "title": "lag/lead accept an untyped default: default: 0 on a Double expression reaches SQLite as INTEGER 0, so row[expr] traps (Query.swift:1236, \"Unexpected null value\") and an Optional read gives nil instead of 0",
+   "lenses": [
+    "engine"
+   ],
+   "areas": [
+    "window"
+   ],
+   "review": "upheld",
+   "fix_check": "passes-with-fix",
+   "command": "swift test --filter F04Tests",
+   "configuration": "default (trait SystemSQLite, system SQLite 3.54.0). It fails with the same lines under --traits SQLiteSwiftCSQLite (embedded CSQLite 3.53.4)."
+  },
+  {
+   "id": "F05",
+   "severity": "high",
+   "title": "Row looks up selected columns by template alone, so selected expressions that differ only in bound values (CASE/iif values, ntile sizes, bound WindowSpec terms) silently read the last such column",
+   "lenses": [
+    "engine",
+    "contract"
+   ],
+   "areas": [
+    "case",
+    "window"
+   ],
+   "review": "upheld",
+   "fix_check": "passes-with-fix",
+   "command": "swift test --filter F05Tests",
+   "configuration": "default (system SQLite 3.54.0). It fails the same way, with the same 4 failures in 3 tests, under --traits SQLiteSwiftCSQLite (embedded CSQLite 3.53.4)."
+  },
+  {
+   "id": "F06",
+   "severity": "high",
+   "title": "printf and format return Expression<String>, but SQLite returns NULL when the formatted text is empty, so reading the result traps, == \"\" matches no row and setters write NULL",
+   "lenses": [
+    "engine",
+    "contract"
+   ],
+   "areas": [
+    "small"
+   ],
+   "review": "upheld",
+   "fix_check": "passes-with-fix",
+   "command": "swift test --filter F06Tests   (default trait; also fails with: swift test --traits SQLiteSwiftCSQLite --filter F06Tests). Needs Tests/SQLiteTests/Verification/ChildProcessProof.swift, unchanged, in the same folder.",
+   "configuration": "default (system SQLite 3.54.0): all three behaviours fail (reads trap or throw, the filter counts 0, the NOT NULL setter throws). With --traits SQLiteSwiftCSQLite (embedded SQLite 3.53.4) the proof also fails, but only for printf(\"\") and format(\"\"): row.get throws and the child crashes, while the '%s' cases, the filter and the setter pass there. The crash proof needs ChildProcessProof.swift beside it (macOS only)."
+  },
+  {
+   "id": "F07",
+   "severity": "low",
+   "title": "Documentation/Index.md \"Describing a Schema at Run Time\": the insert(columns:_:) example leaves out \"tool\", the NOT NULL primary-key column of the new__GALLERY it copies into, and the same block renames \"position\" before the CREATE INDEX and the copy that still use it. The documented statements fail.",
+   "lenses": [
+    "contract"
+   ],
+   "areas": [
+    "schema"
+   ],
+   "review": "upheld-with-changes",
+   "fix_check": "passes-with-fix",
+   "command": "swift test --filter F07Tests",
+   "configuration": "default (SystemSQLite trait, system SQLite 3.54.0). It fails with identical messages under --traits SQLiteSwiftCSQLite (embedded CSQLite 3.53.4). Both builds accept double-quoted string literals in DDL and DML (system sqlite3 .dbconfig: dqs_ddl on, dqs_dml on). That is why the stale \"position\" becomes the string 'position' rather than \"no such column\"."
+  },
+  {
+   "id": "F08",
+   "severity": "medium",
+   "title": "transaction(_:block:) and savepoint(_:block:) hide a RAISE(ROLLBACK) error behind the failure of their own ROLLBACK (\"cannot rollback - no transaction is active\" / \"no such savepoint\", code 1)",
+   "lenses": [
+    "contract"
+   ],
+   "areas": [
+    "triggers"
+   ],
+   "review": "upheld",
+   "fix_check": "passes-with-fix",
+   "command": "swift test --filter F08Tests",
+   "configuration": "default (system SQLite 3.54.0); also fails with the same 4 lines under --traits SQLiteSwiftCSQLite (embedded SQLite 3.53.4)"
+  },
+  {
+   "id": "F09",
+   "severity": "medium",
+   "title": "dropTrigger always qualifies the trigger name with the database of the Table or View, so it cannot drop a temporary trigger created through a main- or attached-qualified Table or View, and dropTrigger(ifExists: true) succeeds while the trigger keeps firing",
+   "lenses": [
+    "engine",
+    "contract"
+   ],
+   "areas": [
+    "triggers"
+   ],
+   "review": "upheld",
+   "fix_check": "passes-with-fix",
+   "command": "swift test --filter F09Tests",
+   "configuration": "default (SystemSQLite trait, system SQLite 3.54.0). It also fails identically, with the same 4 failures, under swift test --traits SQLiteSwiftCSQLite --filter F09Tests (embedded CSQLite 3.53.4)."
+  },
+  {
+   "id": "F10",
+   "severity": "medium",
+   "title": "transcode writes Double \u00b1infinity and NaN as the bare words inf, -inf and nan, which SQLite reads as column names: triggers and views are created but fail when they fire or are queried, and DEFAULT, CHECK and partial-index WHERE statements are rejected",
+   "lenses": [
+    "engine",
+    "contract"
+   ],
+   "areas": [
+    "triggers",
+    "case",
+    "schema",
+    "small"
+   ],
+   "review": "upheld",
+   "fix_check": "passes-with-fix",
+   "command": "swift test --filter F10Tests",
+   "configuration": "default (SystemSQLite trait, system SQLite 3.54.0). It also fails with the same 6 failures under --traits SQLiteSwiftCSQLite (embedded CSQLite 3.53.4)."
+  },
+  {
+   "id": "F11",
+   "severity": "medium",
+   "title": "WindowFrame's doc says a frame SQLite rejects is reported when the statement is prepared. A negative offset passes prepare and fails only at step, which traps the documented for-in loop, and a frame that ends before it starts (1 PRECEDING AND 2 PRECEDING) runs silently and returns NULL for every row.",
+   "lenses": [
+    "engine",
+    "contract"
+   ],
+   "areas": [
+    "window"
+   ],
+   "review": "upheld-with-changes",
+   "fix_check": "passes-with-fix",
+   "command": "swift test --filter F11Tests",
+   "configuration": "Fails in the default configuration (swift test, trait SystemSQLite, system SQLite 3.54.0). It fails the same way, with the same three failures, under --traits SQLiteSwiftCSQLite (embedded CSQLite 3.53.4); I checked both versions with SELECT sqlite_version()."
+  },
+  {
+   "id": "F12",
+   "severity": "medium",
+   "title": "A CASE or iif passed as a column-level check: (TableBuilder.column, Table.addColumn) renders CHECK CASE \u2026 / CHECK iif(\u2026) without the parentheses SQLite requires, so SQLite rejects the CREATE TABLE / ALTER TABLE",
+   "lenses": [
+    "engine"
+   ],
+   "areas": [
+    "case"
+   ],
+   "review": "upheld",
+   "fix_check": "passes-with-fix",
+   "command": "swift test --filter F12Tests",
+   "configuration": "default (SystemSQLite trait, system SQLite 3.54.0); the proof also fails identically with --traits SQLiteSwiftCSQLite (embedded SQLite 3.53.4): 3 tests, 3 failures, same lines"
+  },
+  {
+   "id": "F13",
+   "severity": "low",
+   "title": "Index.md's Statement.parameterCount example prepares INSERT INTO users (email, age), but the users table its section creates has no age column, so db.prepare throws before parameterCount is reached",
+   "lenses": [
+    "contract"
+   ],
+   "areas": [
+    "small"
+   ],
+   "review": "upheld-with-changes",
+   "fix_check": "passes-with-fix",
+   "command": "swift test --filter F13Tests",
+   "configuration": "default (trait SystemSQLite, system SQLite 3.54.0). The defect does not depend on the trait: any SQLite build rejects an INSERT column list that names a missing column. I did not run it under --traits SQLiteSwiftCSQLite."
+  },
+  {
+   "id": "F14",
+   "severity": "medium",
+   "title": "RowValue in(_:) and == return non-optional Expression<Bool>, but SQLite evaluates row-value comparisons to NULL (NULL element, NULL subquery column, subquery with no row), so row.get throws unexpectedNullValue and row[...] traps",
+   "lenses": [
+    "engine",
+    "contract"
+   ],
+   "areas": [
+    "small"
+   ],
+   "review": "upheld-with-changes",
+   "fix_check": "passes-with-fix",
+   "command": "swift test --filter F14Tests",
+   "configuration": "default (system SQLite 3.54.0). Under --traits SQLiteSwiftCSQLite (embedded CSQLite 3.53.4) the failure is identical: the same 5 failures, the same messages and the same trap at Query.swift:1236."
+  },
+  {
+   "id": "F15",
+   "severity": "medium",
+   "title": "make coverage exits 0 with no report when llvm-cov fails: the `llvm-cov report | awk` pipeline runs without pipefail, and awk never requires a TOTAL row",
+   "lenses": [
+    "engine",
+    "contract"
+   ],
+   "areas": [
+    "tooling"
+   ],
+   "review": "upheld-with-changes",
+   "fix_check": "passes-with-fix",
+   "command": "swift test --filter F15Tests",
+   "configuration": "Default configuration: `swift test`, trait SystemSQLite, system SQLite 3.54.0. The proof is macOS only: the class is under `#if os(macOS)` and runs /usr/bin/make (GNU Make 3.81), /bin/sh (bash 3.2) and the Makefile's default `xcrun llvm-cov` from Xcode 27. The defect is in the Makefile recipe, so SQLite version and traits play no part."
+  },
+  {
+   "id": "F16",
+   "severity": "low",
+   "title": "Tests/SPM names its path dependency \"SQLite.swift\", so the SPM integration test (CI step, SPM=run ./run-tests.sh, README demo) cannot resolve in a checkout named ZTronSQLiteSwift",
+   "lenses": [
+    "engine",
+    "contract"
+   ],
+   "areas": [
+    "tooling"
+   ],
+   "review": "upheld",
+   "fix_check": "passes-with-fix",
+   "command": "swift test --filter F16Tests",
+   "configuration": "default (swift test, trait SystemSQLite, system SQLite 3.54.0; Swift 6.4 SwiftPM, macOS 27 arm64). The defect does not depend on trait or SQLite version. The proof runs SwiftPM through Process on macOS only and skips elsewhere."
+  },
+  {
+   "id": "F17",
+   "severity": "low",
+   "title": "A String containing NUL is written into CREATE TRIGGER as a quoted literal with the raw NUL byte, so the statement fails to prepare with \"unrecognized token\" for a body value or a RAISE message",
+   "lenses": [
+    "engine"
+   ],
+   "areas": [
+    "triggers"
+   ],
+   "review": "upheld",
+   "fix_check": "passes-with-fix",
+   "command": "swift test --filter F17Tests",
+   "configuration": "default (system SQLite 3.54.0); it also fails identically with --traits SQLiteSwiftCSQLite (embedded CSQLite 3.53.4)"
+  },
+  {
+   "id": "F18",
+   "severity": "medium",
+   "title": "RaiseAction.ignore's doc says it skips the change of the current row, but SQLite keeps that change when IGNORE is raised in an AFTER trigger",
+   "lenses": [
+    "contract"
+   ],
+   "areas": [
+    "triggers"
+   ],
+   "review": "upheld-with-changes",
+   "fix_check": "passes-with-fix",
+   "command": "swift test --filter F18Tests",
+   "configuration": "Default trait SystemSQLite (system SQLite 3.54.0). With --traits SQLiteSwiftCSQLite (embedded CSQLite 3.53.4) it fails the same way, with the same message. The defect is in the doc, and SQLite behaves the same in both builds."
+  },
+  {
+   "id": "F19",
+   "severity": "medium",
+   "title": "Select<Bool>.condition drops \"SELECT \" from any raw select that merely starts with \"SELECT EXISTS \". A select like \"SELECT EXISTS (\u2026) OR EXISTS (\u2026)\" loses its parentheses under && (wrong filter rows, a trigger WHEN fires when it should not), and \"SELECT EXISTS (\u2026) FROM \u2026 WHERE \u2026\" becomes invalid SQL in WHEN and raiseWhen.",
+   "lenses": [
+    "engine"
+   ],
+   "areas": [
+    "triggers"
+   ],
+   "review": "upheld",
+   "fix_check": "passes-with-fix",
+   "command": "swift test --filter F19Tests",
+   "configuration": "default (system SQLite 3.54.0). Also fails the same way, 2 tests with 4 failures, under --traits SQLiteSwiftCSQLite (embedded CSQLite 3.53.4). The defect is in how the SQL text is built, so it does not depend on the SQLite version."
+  },
+  {
+   "id": "F21",
+   "severity": "medium",
+   "title": "createIndex/dropIndex build an expression index's name from its template without the bound values. CASE expressions that differ only in their values therefore share one name: the second index throws or is silently skipped, and dropIndex removes the other expression's index",
+   "lenses": [
+    "engine"
+   ],
+   "areas": [
+    "case"
+   ],
+   "review": "upheld",
+   "fix_check": "passes-with-fix",
+   "command": "swift test --filter F21Tests",
+   "configuration": "default (SystemSQLite trait, system SQLite 3.54.0). The proof also fails the same way (the same 4 failures) under --traits SQLiteSwiftCSQLite (embedded CSQLite 3.53.4). The defect is in how Swift builds the name string, so it does not depend on the SQLite version."
+  },
+  {
+   "id": "F22",
+   "severity": "medium",
+   "title": "A query passed as a RowValue element or as a printf/format argument is written as a bare SELECT, so the statement fails to prepare with near \"SELECT\": syntax error",
+   "lenses": [
+    "engine"
+   ],
+   "areas": [
+    "small"
+   ],
+   "review": "upheld",
+   "fix_check": "passes-with-fix",
+   "command": "swift test --filter F22Tests",
+   "configuration": "default (system SQLite 3.54.0). It also fails the same way, with the same 5 failures, under --traits SQLiteSwiftCSQLite (embedded CSQLite 3.53.4)."
+  },
+  {
+   "id": "F24",
+   "severity": "medium",
+   "title": "The parameterCount docs say bind traps on any count mismatch, but bind([]) neither traps nor binds: the statement runs with its earlier bindings, or NULL",
+   "lenses": [
+    "contract"
+   ],
+   "areas": [
+    "small"
+   ],
+   "review": "upheld-with-changes",
+   "fix_check": "passes-with-fix",
+   "command": "swift test --filter F24Tests",
+   "configuration": "default (system SQLite 3.54.0). It also fails the same way with --traits SQLiteSwiftCSQLite (embedded CSQLite 3.53.4): the defect is in the documentation text and in Swift code that every trait shares."
+  },
+  {
+   "id": "F25",
+   "severity": "medium",
+   "title": "make coverage measures no file under Sources/ and fails when the checkout sits below a folder whose name ends in \"Tests\" or a folder named .build, because Makefile:66 hands llvm-cov -ignore-filename-regex='(\\.build|Tests)/', which llvm-cov matches anywhere in each absolute source path",
+   "lenses": [
+    "engine",
+    "contract"
+   ],
+   "areas": [
+    "tooling"
+   ],
+   "review": "upheld",
+   "fix_check": "passes-with-fix",
+   "command": "swift test --filter F25Tests",
+   "configuration": "Default configuration: swift test with the SystemSQLite trait (system SQLite 3.54.0), on macOS 27 arm64 with Xcode 27.0 (xcrun llvm-cov, Apple LLVM 21.0.0) and /usr/bin/make (GNU Make 3.81). The defect is in the Makefile, so the trait and the SQLite version do not matter. The proof is macOS-only: under #if os(macOS) it runs make and xcrun through Process, and on other platforms it throws XCTSkip."
+  },
+  {
+   "id": "F26",
+   "severity": "medium",
+   "title": "The SQLite visionOS framework target does not compile WindowFunctions.swift, so the visionOS framework built from SQLite.xcodeproj has no WindowSpec, WindowFrame, over(_:) or rowNumber(_ spec:)",
+   "lenses": [
+    "contract"
+   ],
+   "areas": [
+    "tooling"
+   ],
+   "review": "upheld",
+   "fix_check": "passes-with-fix",
+   "command": "swift test --filter F26Tests",
+   "configuration": "Default configuration: swift test on macOS 27 arm64 with the SystemSQLite trait (system SQLite 3.54.0). The defect is in SQLite.xcodeproj/project.pbxproj, so it does not depend on the trait or the SQLite version; the proof fails the same way under --traits SQLiteSwiftCSQLite. The test is wrapped in #if os(macOS) and throws XCTSkip on other platforms, because it reads the OpenStep-format project file with PropertyListSerialization."
+  },
+  {
+   "id": "F27",
+   "severity": "medium",
+   "title": "The fork's new lag(spec) and lead(spec) default the offset to 0, so without an offset they return the current row instead of the previous or next row, and a default passed without an offset is never used",
+   "lenses": [
+    "engine"
+   ],
+   "areas": [
+    "window"
+   ],
+   "review": "not reviewed (the reviewing agent failed)",
+   "fix_check": "passes-with-fix",
+   "command": "swift test --filter F27Tests",
+   "configuration": "default (SystemSQLite trait, system SQLite 3.54.0). Fails the same way with --traits SQLiteSwiftCSQLite (embedded SQLite 3.53.4): same 4 failures, same values. The defect does not depend on the SQLite version."
+  }
+ ],
+ "rejected": [
+  {
+   "id": "F20",
+   "title": "The plan's expected forbid_label_on_video SQL is not produced verbatim: each WHERE comparison gets its own parentheses (same meaning; tests and docs pin the parenthesized form)",
+   "outcome": "not reproduced by the prover (not-reproduced)",
+   "reason": "Verdict: not-reproduced, because the expected behaviour in the report is wrong. The observation itself is accurate: the text differs from plan line 154, which plan line 80 calls \"the SQL it must produce\" and which Phase C.1 (line 282) says reviewers check. But that string is unreachable under the pl [...truncated]"
+  },
+  {
+   "id": "F23",
+   "title": "RowValue.in([RowValue]) renders an IN (VALUES \u2026) subquery, so SQLite rejects it in CHECK constraints, partial-index WHERE clauses and generated columns",
+   "outcome": "refuted by the skeptic",
+   "reason": "The facts in the claim are right. The conclusion that this is a defect does not hold up.\n\nWhat I confirmed:\n- sqlite3 3.54.0 rejects `(a, b) IN (VALUES (1, 2), (3, 4))` in a CHECK constraint, a partial index WHERE clause and a generated column, with \"subqueries prohibited in ...\".\n- It accepts the O [...truncated]"
+  },
+  {
+   "id": "F28",
+   "title": "raiseWhen returns an opaque `some TriggerStatement`, which Swift allows only from tvOS 13, so Sources/SQLite no longer compiles for the tvOS 12 minimum declared by Package.swift, the podspec and the Xcode tvOS targets (upstream fa0763a does compile)",
+   "outcome": "the proving agent returned nothing",
+   "reason": ""
+  },
+  {
+   "id": "F29",
+   "title": "over(_:) is documented to turn an aggregate function into a window function, but aggregates made with the library's own createAggregation are registered through sqlite3_create_function_v2 without xValue/xInverse, so `mysum(x) OVER (...)` fails to prepare with \"mysum() may not be used as a window function\"",
+   "outcome": "the proving agent returned nothing",
+   "reason": ""
+  }
+ ],
+ "integration": null
+}

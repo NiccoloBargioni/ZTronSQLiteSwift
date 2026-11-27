@@ -143,46 +143,46 @@ class CoreFunctionsTests: XCTestCase {
     }
 
     func test_printf_wrapsFormatAndArgumentsWithPrintfFunction() {
-        assertSQL("printf('%s #%03d', \"string\", \"int\")", printf("%s #%03d", string, int))
-        assertSQL("printf('%s #%03d', \"stringOptional\", \"intOptional\")", printf("%s #%03d", stringOptional, intOptional))
-        assertSQL("printf('%d%% of %s', 50, 'all')", printf("%d%% of %s", 50, "all"))
-        assertSQL("printf('plain')", printf("plain"))
-        assertSQL("printf('%s-%s', \"string\", 'b')", printf("%s-%s", [string, "b"]))
-        assertSQL("printf('plain')", printf("plain", []))
+        assertSQL("ifnull(printf('%s #%03d', \"string\", \"int\"), '')", printf("%s #%03d", string, int))
+        assertSQL("ifnull(printf('%s #%03d', \"stringOptional\", \"intOptional\"), '')", printf("%s #%03d", stringOptional, intOptional))
+        assertSQL("ifnull(printf('%d%% of %s', 50, 'all'), '')", printf("%d%% of %s", 50, "all"))
+        assertSQL("ifnull(printf('plain'), '')", printf("plain"))
+        assertSQL("ifnull(printf('%s-%s', \"string\", 'b'), '')", printf("%s-%s", [string, "b"]))
+        assertSQL("ifnull(printf('plain'), '')", printf("plain", []))
     }
 
     func test_printf_bindsFormatStringAsParameter() {
         let expression = printf("it's %d?", int)
 
-        XCTAssertEqual("printf(?, \"int\")", expression.template)
-        XCTAssertEqual(["it's %d?"], expression.bindings.map { $0 as? String })
-        assertSQL("printf('it''s %d?', \"int\")", expression)
+        XCTAssertEqual("ifnull(printf(?, \"int\"), ?)", expression.template)
+        XCTAssertEqual(["it's %d?", ""], expression.bindings.map { $0 as? String })
+        assertSQL("ifnull(printf('it''s %d?', \"int\"), '')", expression)
     }
 
     func test_printf_keepsBindingsInArgumentOrder() {
         let expression = printf("%s %d %s", "a", int + 1, "b")
 
-        XCTAssertEqual("printf(?, ?, (\"int\" + ?), ?)", expression.template)
-        XCTAssertEqual(4, expression.bindings.count)
-        XCTAssertEqual(["%s %d %s", "a", nil, "b"], expression.bindings.map { $0 as? String })
+        XCTAssertEqual("ifnull(printf(?, ?, (\"int\" + ?), ?), ?)", expression.template)
+        XCTAssertEqual(5, expression.bindings.count)
+        XCTAssertEqual(["%s %d %s", "a", nil, "b", ""], expression.bindings.map { $0 as? String })
         XCTAssertEqual(1, expression.bindings[2] as? Int64)
     }
 
     func test_format_wrapsFormatAndArgumentsWithFormatFunction() {
-        assertSQL("format('%s #%03d', \"string\", \"int\")", format("%s #%03d", string, int))
-        assertSQL("format('%s #%03d', \"stringOptional\", \"intOptional\")", format("%s #%03d", stringOptional, intOptional))
-        assertSQL("format('%d%% of %s', 50, 'all')", format("%d%% of %s", 50, "all"))
-        assertSQL("format('plain')", format("plain"))
-        assertSQL("format('%s-%s', \"string\", 'b')", format("%s-%s", [string, "b"]))
-        assertSQL("format('plain')", format("plain", []))
+        assertSQL("ifnull(format('%s #%03d', \"string\", \"int\"), '')", format("%s #%03d", string, int))
+        assertSQL("ifnull(format('%s #%03d', \"stringOptional\", \"intOptional\"), '')", format("%s #%03d", stringOptional, intOptional))
+        assertSQL("ifnull(format('%d%% of %s', 50, 'all'), '')", format("%d%% of %s", 50, "all"))
+        assertSQL("ifnull(format('plain'), '')", format("plain"))
+        assertSQL("ifnull(format('%s-%s', \"string\", 'b'), '')", format("%s-%s", [string, "b"]))
+        assertSQL("ifnull(format('plain'), '')", format("plain", []))
     }
 
     func test_format_bindsFormatStringAsParameter() {
         let expression = format("it's %d?", int)
 
-        XCTAssertEqual("format(?, \"int\")", expression.template)
-        XCTAssertEqual(["it's %d?"], expression.bindings.map { $0 as? String })
-        assertSQL("format('it''s %d?', \"int\")", expression)
+        XCTAssertEqual("ifnull(format(?, \"int\"), ?)", expression.template)
+        XCTAssertEqual(["it's %d?", ""], expression.bindings.map { $0 as? String })
+        assertSQL("ifnull(format('it''s %d?', \"int\"), '')", expression)
     }
 
 }

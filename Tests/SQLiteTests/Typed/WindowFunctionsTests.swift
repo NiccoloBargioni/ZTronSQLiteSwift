@@ -1,6 +1,11 @@
 import XCTest
 import SQLite
 
+/// A `WindowSpec` is not an expression: what it renders is its `expression`.
+private func assertSQL(_ expected: String, _ spec: WindowSpec, file: StaticString = #filePath, line: UInt = #line) {
+    assertSQL(expected, spec.expression, file: file, line: line)
+}
+
 class WindowFunctionsTests: XCTestCase {
 
     func test_ntile_wrapsExpressionWithOverClause() {
@@ -262,7 +267,7 @@ class WindowFunctionsTests: XCTestCase {
     func test_lag_wrapsExpressionWithWindowSpec() {
         let spec = WindowSpec(partitionBy: [string], orderBy: [int.desc])
 
-        assertSQL("lag(\"int\", 0) OVER (PARTITION BY \"string\" ORDER BY \"int\" DESC)", int.lag(spec))
+        assertSQL("lag(\"int\", 1) OVER (PARTITION BY \"string\" ORDER BY \"int\" DESC)", int.lag(spec))
         assertSQL("lag(\"int\", 7) OVER (PARTITION BY \"string\" ORDER BY \"int\" DESC)", int.lag(offset: 7, spec))
         assertSQL("lag(\"int\", 1, 3) OVER (PARTITION BY \"string\" ORDER BY \"int\" DESC)",
                   int.lag(offset: 1, default: SQLite.Expression<Int>(value: 3), spec))
@@ -271,7 +276,7 @@ class WindowFunctionsTests: XCTestCase {
     func test_lead_wrapsExpressionWithWindowSpec() {
         let spec = WindowSpec(partitionBy: [string], orderBy: [int.desc])
 
-        assertSQL("lead(\"int\", 0) OVER (PARTITION BY \"string\" ORDER BY \"int\" DESC)", int.lead(spec))
+        assertSQL("lead(\"int\", 1) OVER (PARTITION BY \"string\" ORDER BY \"int\" DESC)", int.lead(spec))
         assertSQL("lead(\"int\", 7) OVER (PARTITION BY \"string\" ORDER BY \"int\" DESC)", int.lead(offset: 7, spec))
         assertSQL("lead(\"int\", 1, 3) OVER (PARTITION BY \"string\" ORDER BY \"int\" DESC)",
                   int.lead(offset: 1, default: SQLite.Expression<Int>(value: 3), spec))

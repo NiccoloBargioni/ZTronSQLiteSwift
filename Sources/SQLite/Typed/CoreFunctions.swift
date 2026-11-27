@@ -802,11 +802,16 @@ public func ??<V: Value>(optional: Expression<V?>, defaultValue: Expression<V?>)
 ///     let name = Expression<String>("name")
 ///     let position = Expression<Int>("position")
 ///     printf("%s #%03d", name, position)
-///     // printf('%s #%03d', "name", "position")
+///     // ifnull(printf('%s #%03d', "name", "position"), '')
 ///
-/// The format string is bound as a parameter of the statement; it is never
-/// interpolated into the SQL text. See <https://sqlite.org/printf.html> for
-/// the substitutions SQLite supports.
+/// The format string is bound as a parameter like the expression's other
+/// values. Where the expression is written into the SQL as text, as in a
+/// trigger, a `CHECK`, an index or the `default:` of `lag` and `lead`, it is
+/// written as a quoted literal like any other value. See
+/// <https://sqlite.org/printf.html> for the substitutions SQLite supports.
+/// SQLite can return NULL for an empty result (for an empty format string, and
+/// from SQLite 3.54.0 for any empty result), so the call is wrapped in
+/// `ifnull(…, '')`: an empty result is `''`.
 ///
 /// - Parameters:
 ///
@@ -818,7 +823,7 @@ public func ??<V: Value>(optional: Expression<V?>, defaultValue: Expression<V?>)
 /// - Returns: An expression calling `printf` with the given format string and
 ///   arguments.
 public func printf(_ format: String, _ args: Expressible...) -> Expression<String> {
-    Function.printf.wrap([format] + args)
+    nonNullFormatted(Function.printf.wrap([format] + args.map(operand)))
 }
 
 /// Builds an expression that calls SQLite’s `printf` function with the given
@@ -826,11 +831,13 @@ public func printf(_ format: String, _ args: Expressible...) -> Expression<Strin
 ///
 ///     let columns: [Expressible] = [name, position]
 ///     printf("%s #%03d", columns)
-///     // printf('%s #%03d', "name", "position")
+///     // ifnull(printf('%s #%03d', "name", "position"), '')
 ///
 /// - Parameters:
 ///
-///   - format: A format string. It is bound as a parameter of the statement.
+///   - format: A format string. It is bound as a parameter like the
+///     expression's other values, or written as a quoted literal where the
+///     expression is written into the SQL as text (see `printf(_:_:)`).
 ///
 ///   - args: The expressions and values to substitute into the format string,
 ///     in order.
@@ -838,7 +845,7 @@ public func printf(_ format: String, _ args: Expressible...) -> Expression<Strin
 /// - Returns: An expression calling `printf` with the given format string and
 ///   arguments.
 public func printf(_ format: String, _ args: [Expressible]) -> Expression<String> {
-    Function.printf.wrap([format] + args)
+    nonNullFormatted(Function.printf.wrap([format] + args.map(operand)))
 }
 
 /// Builds an expression that calls SQLite’s `format` function with the given
@@ -847,14 +854,17 @@ public func printf(_ format: String, _ args: [Expressible]) -> Expression<String
 ///     let name = Expression<String>("name")
 ///     let position = Expression<Int>("position")
 ///     format("%s #%03d", name, position)
-///     // format('%s #%03d', "name", "position")
+///     // ifnull(format('%s #%03d', "name", "position"), '')
 ///
 /// `format` is the name SQLite 3.38.0 introduced for `printf`, which remains
-/// available as an alias. On older versions of SQLite use `printf`.
+/// available as an alias. On older versions of SQLite use `printf`. As with
+/// `printf`, an empty result is `''`, not NULL.
 ///
 /// - Parameters:
 ///
-///   - format: A format string. It is bound as a parameter of the statement.
+///   - format: A format string. It is bound as a parameter like the
+///     expression's other values, or written as a quoted literal where the
+///     expression is written into the SQL as text (see `printf(_:_:)`).
 ///
 ///   - args: The expressions and values to substitute into the format string,
 ///     in order.
@@ -862,7 +872,7 @@ public func printf(_ format: String, _ args: [Expressible]) -> Expression<String
 /// - Returns: An expression calling `format` with the given format string and
 ///   arguments.
 public func format(_ format: String, _ args: Expressible...) -> Expression<String> {
-    Function.format.wrap([format] + args)
+    nonNullFormatted(Function.format.wrap([format] + args.map(operand)))
 }
 
 /// Builds an expression that calls SQLite’s `format` function with the given
@@ -870,11 +880,13 @@ public func format(_ format: String, _ args: Expressible...) -> Expression<Strin
 ///
 ///     let columns: [Expressible] = [name, position]
 ///     format("%s #%03d", columns)
-///     // format('%s #%03d', "name", "position")
+///     // ifnull(format('%s #%03d', "name", "position"), '')
 ///
 /// - Parameters:
 ///
-///   - format: A format string. It is bound as a parameter of the statement.
+///   - format: A format string. It is bound as a parameter like the
+///     expression's other values, or written as a quoted literal where the
+///     expression is written into the SQL as text (see `printf(_:_:)`).
 ///
 ///   - args: The expressions and values to substitute into the format string,
 ///     in order.
@@ -882,5 +894,11 @@ public func format(_ format: String, _ args: Expressible...) -> Expression<Strin
 /// - Returns: An expression calling `format` with the given format string and
 ///   arguments.
 public func format(_ format: String, _ args: [Expressible]) -> Expression<String> {
-    Function.format.wrap([format] + args)
+    nonNullFormatted(Function.format.wrap([format] + args.map(operand)))
+}
+
+/// SQLite can return NULL, not '', for an empty result: for an empty format
+/// string, and from SQLite 3.54.0 for any empty result.
+private func nonNullFormatted(_ call: Expression<String?>) -> Expression<String> {
+    call ?? ""
 }

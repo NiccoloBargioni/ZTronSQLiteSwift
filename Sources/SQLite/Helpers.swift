@@ -58,10 +58,12 @@ extension String {
     func quote(_ mark: Character = "\"") -> String {
         var quoted = ""
         quoted.append(mark)
-        for character in self {
-            quoted.append(character)
-            if character == mark {
-                quoted.append(character)
+        // SQLite reads bytes, so every mark is doubled, also one that shares a grapheme cluster
+        // (a `Character`) with its neighbour, such as "\u{0600}'" or "'\u{0301}".
+        for scalar in unicodeScalars {
+            quoted.unicodeScalars.append(scalar)
+            if Character(scalar) == mark {
+                quoted.unicodeScalars.append(scalar)
             }
         }
         quoted.append(mark)
@@ -108,17 +110,49 @@ extension String {
 
 }
 
+/// A statement that is a subquery when it is an operand of an expression.
+protocol SubqueryConvertible {}
+
+/// An expression as an operand of another one. A query there is a subquery, which SQLite
+/// accepts only in parentheses (https://www.sqlite.org/lang_expr.html#subquery_expressions).
+func operand(_ expressible: Expressible) -> Expressible {
+    expressible is QueryType || expressible is SubqueryConvertible ? "".wrap(expressible) as Expression<Void> : expressible
+}
+
 func transcode(_ literal: Binding?) -> String {
     guard let literal else { return "NULL" }
 
     switch literal {
     case let blob as Blob:
         return blob.description
+    case let double as Double where double.isNaN:
+        // sqlite3_bind_double stores a NaN as NULL
+        return "NULL"
+    case let double as Double where double.isInfinite:
+        // a real literal that overflows is read as an infinity; SQLite's quote() writes it the same way
+        return double < 0 ? "-9e999" : "9e999"
+    case let string as String where string.unicodeScalars.contains("\u{0}"):
+        // SQLite reads SQL text up to a NUL, so each NUL is written as char(0) between quoted pieces.
+        // https://www.sqlite.org/nulinstr.html
+        let pieces = string.unicodeScalars.split(separator: "\u{0}", omittingEmptySubsequences: false)
+            .map { String(String.UnicodeScalarView($0)).quote("'") }
+        return "(\(pieces.joined(separator: " || char(0) || ")))"
     case let string as String:
         return string.quote("'")
     case let binding:
         return "\(binding)"
     }
+}
+
+/// FNV-1a, 64 bit, as 16 hexadecimal digits: the same in every process and on every platform,
+/// which `Hasher` is not.
+func fnv1a(_ text: String) -> String {
+    var hash: UInt64 = 0xcbf2_9ce4_8422_2325
+    for byte in text.utf8 {
+        hash = (hash ^ UInt64(byte)) &* 0x0000_0100_0000_01b3
+    }
+    let digits = String(hash, radix: 16)
+    return String(repeating: "0", count: 16 - digits.count) + digits
 }
 
 // swiftlint:disable force_cast force_try

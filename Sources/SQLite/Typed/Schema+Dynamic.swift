@@ -439,7 +439,7 @@ private func constraint(_ name: String) -> Expressible {
 // operators of this library already enclose their result, a function call or
 // a literal fragment does not, so the parentheses are added only when they
 // are missing.
-private func parenthesized(_ expressible: Expressible) -> Expressible {
+func parenthesized(_ expressible: Expressible) -> Expressible {
     let expression = expressible.expression
 
     return expression.template.isParenthesized ? expression : "".wrap(expression) as Expression<Void>
@@ -451,11 +451,13 @@ private extension String {
     var isParenthesized: Bool {
         guard hasPrefix("("), hasSuffix(")") else { return false }
 
-        let last = count - 1
+        // Scalars, not Characters: a quote that shares a grapheme cluster with a combining mark
+        // after it still opens or closes a quoted text for SQLite.
+        let last = unicodeScalars.count - 1
         var depth = 0
-        var closingQuote: Character?
+        var closingQuote: Unicode.Scalar?
 
-        for (offset, character) in enumerated() {
+        for (offset, character) in unicodeScalars.enumerated() {
             if let quote = closingQuote {
                 // a doubled quote closes the literal and opens it again
                 if character == quote { closingQuote = nil }

@@ -164,7 +164,7 @@ extension Table {
     fileprivate func indexName(_ columns: [Expressible]) -> Expressible {
         let string = (["index", clauses.from.name, "on"] + columns.map { $0.expression.template }).joined(separator: " ").lowercased()
 
-        let index = string.reduce("") { underscored, character in
+        var index = string.reduce("") { underscored, character in
             guard character != "\"" else {
                 return underscored
             }
@@ -172,6 +172,12 @@ extension Table {
                 return underscored + "_"
             }
             return underscored + String(character)
+        }
+
+        // Expressions that differ only in bound values share a template, so the name also carries a
+        // digest of the values. Columns bind nothing and keep the names they always had.
+        if columns.contains(where: { !$0.expression.bindings.isEmpty }) {
+            index += "_" + fnv1a(columns.map { $0.asSQL() }.joined(separator: ", "))
         }
 
         return database(namespace: index)
@@ -626,7 +632,7 @@ func definition(_ column: Expressible, _ datatype: String, _ primaryKey: Primary
         primaryKey.map { Expression<Void>(literal: $0 == .autoincrement ? "PRIMARY KEY AUTOINCREMENT" : "PRIMARY KEY") },
         null ? nil : Expression<Void>(literal: "NOT NULL"),
         unique ? Expression<Void>(literal: "UNIQUE") : nil,
-        check.map { " ".join([Expression<Void>(literal: "CHECK"), $0]) },
+        check.map { " ".join([Expression<Void>(literal: "CHECK"), parenthesized($0)]) },
         defaultValue.map { "DEFAULT".prefix($0) },
         generated,
         references.map { reference($0, update: update, delete: delete, deferrable: deferrable) },

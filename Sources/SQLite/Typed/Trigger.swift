@@ -43,8 +43,11 @@ public enum TriggerEvent: Sendable {
 ///
 /// See SQLite [The RAISE() function](https://www.sqlite.org/lang_createtrigger.html#raise)
 public enum RaiseAction: String, Sendable {
-    /// Skips the rest of the trigger and the change of the current row,
-    /// without an error. It takes no error message.
+    /// Skips the rest of the trigger, and the triggers still to run for the
+    /// current row, without an error. In a `BEFORE` trigger it also skips the
+    /// change of the current row; in an `AFTER` trigger the row has been
+    /// changed already, and the change is kept. No change is undone. It takes
+    /// no error message.
     case ignore = "IGNORE"
     /// Fails the statement and rolls back the current transaction.
     case rollback = "ROLLBACK"
@@ -105,7 +108,7 @@ public func raise(_ action: RaiseAction, _ message: String = "") -> Expression<V
 ///     not used by `.ignore`, which raises no error.
 ///
 /// - Returns: A statement for the body of a trigger.
-public func raiseWhen(_ condition: Expression<Bool>, _ action: RaiseAction, _ message: String = "") -> some TriggerStatement {
+public func raiseWhen(_ condition: Expression<Bool>, _ action: RaiseAction, _ message: String = "") -> Select<Void> {
     select(raise(action, message), where: condition)
 }
 
@@ -122,7 +125,7 @@ public func raiseWhen(_ condition: Expression<Bool>, _ action: RaiseAction, _ me
 ///     not used by `.ignore`, which raises no error.
 ///
 /// - Returns: A statement for the body of a trigger.
-public func raiseWhen(_ condition: Expression<Bool?>, _ action: RaiseAction, _ message: String = "") -> some TriggerStatement {
+public func raiseWhen(_ condition: Expression<Bool?>, _ action: RaiseAction, _ message: String = "") -> Select<Void> {
     select(raise(action, message), where: condition)
 }
 
@@ -144,7 +147,7 @@ public func raiseWhen(_ condition: Expression<Bool?>, _ action: RaiseAction, _ m
 ///     not used by `.ignore`, which raises no error.
 ///
 /// - Returns: A statement for the body of a trigger.
-public func raiseWhen(_ condition: Select<Bool>, _ action: RaiseAction, _ message: String = "") -> some TriggerStatement {
+public func raiseWhen(_ condition: Select<Bool>, _ action: RaiseAction, _ message: String = "") -> Select<Void> {
     select(raise(action, message), where: condition.condition)
 }
 
@@ -158,9 +161,10 @@ extension Select where T == Bool {
     ///     // NOT (EXISTS (SELECT * FROM "VISUAL_MEDIA" WHERE ("name" = "NEW"."image")))
     public var condition: Expression<Bool> {
         // `QueryType.exists` is the statement `SELECT EXISTS (…)`. Without its first keyword it
-        // is the expression `EXISTS (…)`.
+        // is the expression `EXISTS (…)`. A select that only starts the same way, such as
+        // `SELECT EXISTS (…) OR …`, is not one; `isExists` tells them apart.
         let keyword = "SELECT "
-        guard template.hasPrefix("\(keyword)EXISTS ") else {
+        guard isExists, template.hasPrefix("\(keyword)EXISTS ") else {
             return "".wrap(self)
         }
         return Expression(String(template.dropFirst(keyword.count)), bindings)
@@ -268,10 +272,12 @@ extension Table {
     /// - Parameters:
     ///
     ///   - name: The name of the trigger. It is qualified with the database
-    ///     of the table, if the table has one.
+    ///     of the table, if the table has one, unless the trigger is
+    ///     temporary: SQLite does not allow a qualified name for it.
     ///
     ///   - temporary: Whether the trigger is created in the `temp` database
-    ///     and dropped when the connection closes.
+    ///     and dropped when the connection closes. Drop it earlier with
+    ///     `dropTrigger(_:temporary: true)`.
     ///
     ///     Default: `false`
     ///
@@ -305,10 +311,12 @@ extension Table {
     /// - Parameters:
     ///
     ///   - name: The name of the trigger. It is qualified with the database
-    ///     of the table, if the table has one.
+    ///     of the table, if the table has one, unless the trigger is
+    ///     temporary: SQLite does not allow a qualified name for it.
     ///
     ///   - temporary: Whether the trigger is created in the `temp` database
-    ///     and dropped when the connection closes.
+    ///     and dropped when the connection closes. Drop it earlier with
+    ///     `dropTrigger(_:temporary: true)`.
     ///
     ///     Default: `false`
     ///
@@ -340,10 +348,12 @@ extension Table {
     /// - Parameters:
     ///
     ///   - name: The name of the trigger. It is qualified with the database
-    ///     of the table, if the table has one.
+    ///     of the table, if the table has one, unless the trigger is
+    ///     temporary: SQLite does not allow a qualified name for it.
     ///
     ///   - temporary: Whether the trigger is created in the `temp` database
-    ///     and dropped when the connection closes.
+    ///     and dropped when the connection closes. Drop it earlier with
+    ///     `dropTrigger(_:temporary: true)`.
     ///
     ///     Default: `false`
     ///
@@ -375,7 +385,13 @@ extension Table {
     /// - Parameters:
     ///
     ///   - name: The name of the trigger. It is qualified with the database
-    ///     of the table, if the table has one.
+    ///     of the table, if the table has one, or with `temp` for a
+    ///     temporary trigger.
+    ///
+    ///   - temporary: Whether the trigger is a temporary one, which is in the
+    ///     `temp` database whatever the database of the table.
+    ///
+    ///     Default: `false`
     ///
     ///   - ifExists: Whether the statement does nothing when there is no
     ///     trigger of that name.
@@ -383,8 +399,8 @@ extension Table {
     ///     Default: `false`
     ///
     /// - Returns: A `DROP TRIGGER` statement.
-    public func dropTrigger(_ name: String, ifExists: Bool = false) -> String {
-        dropTrigger(name, ifExists)
+    public func dropTrigger(_ name: String, temporary: Bool = false, ifExists: Bool = false) -> String {
+        dropTrigger(name, temporary, ifExists)
     }
 
 }
@@ -403,10 +419,12 @@ extension View {
     /// - Parameters:
     ///
     ///   - name: The name of the trigger. It is qualified with the database
-    ///     of the view, if the view has one.
+    ///     of the view, if the view has one, unless the trigger is
+    ///     temporary: SQLite does not allow a qualified name for it.
     ///
     ///   - temporary: Whether the trigger is created in the `temp` database
-    ///     and dropped when the connection closes.
+    ///     and dropped when the connection closes. Drop it earlier with
+    ///     `dropTrigger(_:temporary: true)`.
     ///
     ///     Default: `false`
     ///
@@ -438,10 +456,12 @@ extension View {
     /// - Parameters:
     ///
     ///   - name: The name of the trigger. It is qualified with the database
-    ///     of the view, if the view has one.
+    ///     of the view, if the view has one, unless the trigger is
+    ///     temporary: SQLite does not allow a qualified name for it.
     ///
     ///   - temporary: Whether the trigger is created in the `temp` database
-    ///     and dropped when the connection closes.
+    ///     and dropped when the connection closes. Drop it earlier with
+    ///     `dropTrigger(_:temporary: true)`.
     ///
     ///     Default: `false`
     ///
@@ -471,10 +491,12 @@ extension View {
     /// - Parameters:
     ///
     ///   - name: The name of the trigger. It is qualified with the database
-    ///     of the view, if the view has one.
+    ///     of the view, if the view has one, unless the trigger is
+    ///     temporary: SQLite does not allow a qualified name for it.
     ///
     ///   - temporary: Whether the trigger is created in the `temp` database
-    ///     and dropped when the connection closes.
+    ///     and dropped when the connection closes. Drop it earlier with
+    ///     `dropTrigger(_:temporary: true)`.
     ///
     ///     Default: `false`
     ///
@@ -503,7 +525,13 @@ extension View {
     /// - Parameters:
     ///
     ///   - name: The name of the trigger. It is qualified with the database
-    ///     of the view, if the view has one.
+    ///     of the view, if the view has one, or with `temp` for a
+    ///     temporary trigger.
+    ///
+    ///   - temporary: Whether the trigger is a temporary one, which is in the
+    ///     `temp` database whatever the database of the view.
+    ///
+    ///     Default: `false`
     ///
     ///   - ifExists: Whether the statement does nothing when there is no
     ///     trigger of that name.
@@ -511,8 +539,8 @@ extension View {
     ///     Default: `false`
     ///
     /// - Returns: A `DROP TRIGGER` statement.
-    public func dropTrigger(_ name: String, ifExists: Bool = false) -> String {
-        dropTrigger(name, ifExists)
+    public func dropTrigger(_ name: String, temporary: Bool = false, ifExists: Bool = false) -> String {
+        dropTrigger(name, temporary, ifExists)
     }
 
 }
@@ -550,11 +578,12 @@ private extension SchemaType {
         return " ".join(clauses.compactMap { $0 }).asSQL()
     }
 
-    func dropTrigger(_ name: String, _ ifExists: Bool) -> String {
+    func dropTrigger(_ name: String, _ temporary: Bool, _ ifExists: Bool) -> String {
+        // A temporary trigger lives in `temp`, whatever the database of its table.
         let clauses: [Expressible?] = [
             Expression<Void>(literal: "DROP TRIGGER"),
             ifExists ? Expression<Void>(literal: "IF EXISTS") : nil,
-            database(namespace: name)
+            temporary ? ".".join([Expression<Void>("temp"), Expression<Void>(name)]) : database(namespace: name)
         ]
 
         return " ".join(clauses.compactMap { $0 }).asSQL()

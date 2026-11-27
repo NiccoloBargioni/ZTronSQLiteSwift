@@ -9,13 +9,19 @@ syntax _and_ intent.
 
 > **ZTronSQLiteSwift** is a fork of SQLite.swift at upstream `master` (`fa0763a`). The module
 > and the products keep their names (`SQLite`, `SQLite-Dynamic`), and nothing that exists
-> upstream changed signature or behaviour. The fork adds composite keys of any arity, triggers,
-> window specifications, `CASE` and `iif`, row values, the `recursive_triggers` pragma,
-> `printf`, connection and statement state for schema tools, and schema builders for columns
-> described at run time; see "Unreleased (ztron fork)" in [CHANGELOG.md](CHANGELOG.md).
+> upstream changed signature. Upstream behaviour changed only where a call trapped, wrote SQL
+> that SQLite rejects, or returned a wrong result or threw the wrong error, and in one name: the
+> generated name of an index on an expression with bound values now ends in a digest of the
+> expression. The fork adds composite keys of any arity, triggers, window specifications,
+> `CASE` and `iif`, row values, the `recursive_triggers` pragma, `printf`, connection and
+> statement state for schema tools, and schema builders for columns described at run time.
+> "Unreleased (ztron fork)" in [CHANGELOG.md](CHANGELOG.md) lists both the additions and each
+> changed behaviour.
 > A dependent package writes `.product(name: "SQLite", package: "ZTronSQLiteSwift")`, and no
 > package in the same graph may also depend on upstream SQLite.swift, because two modules
-> named `SQLite` cannot be linked together.
+> named `SQLite` cannot be linked together. The SPM demo in Tests/SPM still names the package
+> `SQLite.swift`, so it resolves only in a checkout of that name; `make spm` runs it from a copy
+> in such a folder, whatever this checkout is called.
 
 ## Features
 

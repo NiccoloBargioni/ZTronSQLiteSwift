@@ -23,7 +23,7 @@ class RowValueTests: XCTestCase {
 
     func test_in_withQuery_buildsExpressionWithInOperator() {
         let old = Table("OLD")
-        let condition: SQLite.Expression<Bool> = RowValue(galleryName, tool)
+        let condition: SQLite.Expression<Bool?> = RowValue(galleryName, tool)
             .in(subgalleries.select(slave, tool).filter(master == old[galleryName]))
 
         assertSQL(
@@ -33,7 +33,7 @@ class RowValueTests: XCTestCase {
     }
 
     func test_in_withRows_buildsExpressionWithValuesClause() {
-        let condition: SQLite.Expression<Bool> = RowValue(galleryName, tool).in([RowValue("a", "x"), RowValue("b", "y")])
+        let condition: SQLite.Expression<Bool?> = RowValue(galleryName, tool).in([RowValue("a", "x"), RowValue("b", "y")])
 
         assertSQL("((\"name\", \"tool\") IN (VALUES ('a', 'x'), ('b', 'y')))", condition)
         assertSQL("((\"name\", \"tool\") IN (VALUES ('a', 'x')))", RowValue(galleryName, tool).in([RowValue("a", "x")]))
@@ -44,14 +44,14 @@ class RowValueTests: XCTestCase {
     }
 
     func test_equals_withRowValue_buildsExpressionWithEqualsOperator() {
-        let condition: SQLite.Expression<Bool> = RowValue(galleryName, tool) == RowValue("a", "x")
+        let condition: SQLite.Expression<Bool?> = RowValue(galleryName, tool) == RowValue("a", "x")
 
         assertSQL("((\"name\", \"tool\") = ('a', 'x'))", condition)
         assertSQL("((\"name\", \"tool\") = (\"master\", \"slave\"))", RowValue(galleryName, tool) == RowValue(master, slave))
     }
 
     func test_equals_withQuery_buildsExpressionWithSubquery() {
-        let condition: SQLite.Expression<Bool> = RowValue(galleryName, tool) == galleries.select(galleryName, tool).limit(1)
+        let condition: SQLite.Expression<Bool?> = RowValue(galleryName, tool) == galleries.select(galleryName, tool).limit(1)
 
         assertSQL("((\"name\", \"tool\") = (SELECT \"name\", \"tool\" FROM \"GALLERY\" LIMIT 1))", condition)
     }
@@ -118,7 +118,7 @@ class RowValueIntegrationTests: SQLiteTestCase {
         }
     }
 
-    private func names(_ condition: SQLite.Expression<Bool>) throws -> [String] {
+    private func names(_ condition: SQLite.Expression<Bool?>) throws -> [String] {
         try db.prepare(galleries.filter(condition).order(galleryName, tool)).map { "\($0[galleryName])/\($0[tool])" }
     }
 

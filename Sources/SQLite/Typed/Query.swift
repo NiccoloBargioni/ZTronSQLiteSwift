@@ -789,10 +789,12 @@ extension QueryType {
     // MARK: EXISTS
 
     public var exists: Select<Bool> {
-        Select(" ".join([
+        var select = Select<Bool>(" ".join([
             Expression<Void>(literal: "SELECT EXISTS"),
             "".wrap(expression) as Expression<Void>
         ]).expression)
+        select.isExists = true
+        return select
     }
 
     // MARK: -
@@ -933,12 +935,17 @@ public struct Select<T>: ExpressionType {
     public var template: String
     public var bindings: [Binding?]
 
+    /// Whether the select is the `exists` of a query, `SELECT EXISTS (…)`.
+    var isExists = false
+
     public init(_ template: String, _ bindings: [Binding?]) {
         self.template = template
         self.bindings = bindings
     }
 
 }
+
+extension Select: SubqueryConvertible {}
 
 public struct Insert: ExpressionType {
 
@@ -980,9 +987,11 @@ public struct RowIterator: FailableIterator {
     public typealias Element = Row
     let statement: Statement
     let columnNames: [String: Int]
+    /// The selected columns under their bound values, for a query's rows (see `Row.columnKeys`).
+    var columnKeys: [Row.ColumnKey: Int]?
 
     public func failableNext() throws -> Row? {
-        try statement.failableNext().flatMap { Row(columnNames, $0) }
+        try statement.failableNext().flatMap { Row(columnNames, $0, columnKeys: columnKeys) }
     }
 
     public func map<T>(_ transform: (Element) throws -> T) throws -> [T] {
@@ -1009,17 +1018,18 @@ extension Connection {
         let expression = query.expression
         let statement = try prepare(expression.template, expression.bindings)
 
-        let columnNames = try columnNamesForQuery(query)
+        let (columnNames, columnKeys) = try columnNamesForQuery(query)
 
         return AnySequence {
-            AnyIterator { statement.next().map { Row(columnNames, $0) } }
+            AnyIterator { statement.next().map { Row(columnNames, $0, columnKeys: columnKeys) } }
         }
     }
 
     public func prepareRowIterator(_ query: QueryType) throws -> RowIterator {
         let expression = query.expression
         let statement = try prepare(expression.template, expression.bindings)
-        return RowIterator(statement: statement, columnNames: try columnNamesForQuery(query))
+        let (columnNames, columnKeys) = try columnNamesForQuery(query)
+        return RowIterator(statement: statement, columnNames: columnNames, columnKeys: columnKeys)
     }
 
     public func prepareRowIterator(_ statement: String, bindings: Binding?...) throws -> RowIterator {
@@ -1030,8 +1040,10 @@ extension Connection {
         try prepare(statement, bindings).prepareRowIterator()
     }
 
-    private func columnNamesForQuery(_ query: QueryType) throws -> [String: Int] {
+    /// The selected columns by template, as upstream names them, and by template and bound values.
+    private func columnNamesForQuery(_ query: QueryType) throws -> ([String: Int], [Row.ColumnKey: Int]) {
         var (columnNames, idx) = ([String: Int](), 0)
+        var columnKeys = [Row.ColumnKey: Int]()
         column: for each in query.clauses.select.columns {
             var names = each.expression.template.split { $0 == "." }.map(String.init)
             let column = names.removeLast()
@@ -1063,7 +1075,7 @@ extension Connection {
                     let expression = query.expression
                     var names = try self.prepare(expression.template, expression.bindings).columnNames.map { $0.quote() }
                     if namespace { names = names.map { "\(queryType.tableName().expression.template).\($0)" } }
-                    for name in names { columnNames[name] = idx; idx += 1 }
+                    for name in names { columnNames[name] = idx; columnKeys[Row.ColumnKey(template: name)] = idx; idx += 1 }
                 }
             }
 
@@ -1085,9 +1097,10 @@ extension Connection {
             }
 
             columnNames[each.expression.template] = idx
+            columnKeys[Row.ColumnKey(each.expression)] = idx
             idx += 1
         }
-        return columnNames
+        return (columnNames, columnKeys)
     }
 
     public func scalar<V: Value>(_ query: ScalarQuery<V>) throws -> V {
@@ -1169,14 +1182,103 @@ extension Connection {
 
 }
 
+extension Row {
+    /// A selected column under its template and the values it binds, written as the SQL literals of
+    /// the values SQLite gets (`Statement` binds a `Bool` as its integer), so that expressions that
+    /// differ only in values get their own key. Templates compare as upstream compares them, as
+    /// Swift strings; the literals compare byte for byte, as SQLite compares text, so that strings
+    /// that differ only in Unicode normalization are different values here too.
+    struct ColumnKey: Hashable, Sendable {
+        let template: String
+        let values: [String]
+
+        init(template: String, values: [String] = []) {
+            self.template = template
+            self.values = values
+        }
+
+        init(_ expression: some ExpressionType) {
+            self.init(template: expression.template,
+                      values: expression.bindings.map { transcode(($0 as? Bool).map { $0.datatypeValue as Binding } ?? $0) })
+        }
+
+        /// The key as an error message shows it: the template, then the values in a comment.
+        var displayName: String {
+            values.isEmpty ? template : "\(template) /* \(values.joined(separator: ", ")) */"
+        }
+
+        func hasValues(of other: ColumnKey) -> Bool {
+            values.count == other.values.count && zip(values, other.values).allSatisfy { $0.utf8.elementsEqual($1.utf8) }
+        }
+
+        static func == (lhs: ColumnKey, rhs: ColumnKey) -> Bool {
+            lhs.template == rhs.template && lhs.hasValues(of: rhs)
+        }
+
+        func hash(into hasher: inout Hasher) {
+            hasher.combine(template)
+            hasher.combine(values.count)
+            for var value in values {
+                value.withUTF8 { bytes in
+                    hasher.combine(bytes.count)
+                    hasher.combine(bytes: UnsafeRawBufferPointer(bytes))
+                }
+            }
+        }
+    }
+
+    /// The column that a read with bound values means: the one selected with its template and
+    /// values; else the only one selected with them under a table's name, as in a joined query;
+    /// else the only one with its template, whatever its values (they may have been built anew);
+    /// else the only one with its template under a table's name. A step that finds several
+    /// columns makes the read ambiguous.
+    fileprivate func indexOfColumn(_ key: ColumnKey, in columnKeys: [ColumnKey: Int]) throws -> Int {
+        if let idx = columnKeys[key] {
+            return idx
+        }
+        let qualified = ".\(key.template)"
+        let rules: [(ColumnKey) -> Bool] = [
+            { $0.template.hasSuffix(qualified) && $0.hasValues(of: key) },
+            { $0.template == key.template },
+            { $0.template.hasSuffix(qualified) },
+        ]
+        for rule in rules {
+            let candidates = columnKeys.filter { rule($0.key) }
+            guard let match = candidates.first else { continue }
+            guard candidates.count == 1 else {
+                throw QueryError.ambiguousColumn(name: key.template, similar: names(of: Array(candidates.keys), qualified: qualified))
+            }
+            return match.value
+        }
+        throw QueryError.noSuchColumn(name: key.template, columns: columnNames.keys.sorted())
+    }
+
+    /// How an ambiguity error names the columns `keys`. Columns of several templates are named as
+    /// upstream names them when it finds the read ambiguous: the templates that end in `qualified`.
+    /// Columns that share one template, where upstream returned one of them, are named with their
+    /// values, which alone tell them apart.
+    private func names(of keys: [ColumnKey], qualified: String) -> [String] {
+        guard Set(keys.map(\.template)).count == 1 else {
+            return columnNames.keys.filter { $0.hasSuffix(qualified) }.sorted()
+        }
+        return keys.map(\.displayName).sorted()
+    }
+}
+
 public struct Row: Sendable {
 
     let columnNames: [String: Int]
 
+    /// The selected columns under their bound values, for the rows of a query; `nil` for the rows
+    /// of a statement. Only a read with bound values consults it; everything else finds a column
+    /// in `columnNames`, by template, as upstream does.
+    let columnKeys: [ColumnKey: Int]?
+
     fileprivate let values: [Binding?]
 
-    internal init(_ columnNames: [String: Int], _ values: [Binding?]) {
+    internal init(_ columnNames: [String: Int], _ values: [Binding?], columnKeys: [ColumnKey: Int]? = nil) {
         self.columnNames = columnNames
+        self.columnKeys = columnKeys
         self.values = values
     }
 
@@ -1204,6 +1306,11 @@ public struct Row: Sendable {
         func valueAtIndex(_ idx: Int) throws -> V? {
             guard let value = values[idx] as? V.Datatype else { return nil }
             return try V.fromDatatypeValue(value) as? V
+        }
+
+        // A read with bound values tells apart the columns that differ only in values.
+        if !column.bindings.isEmpty, let columnKeys {
+            return try valueAtIndex(indexOfColumn(ColumnKey(column), in: columnKeys))
         }
 
         guard let idx = columnNames[column.template] else {

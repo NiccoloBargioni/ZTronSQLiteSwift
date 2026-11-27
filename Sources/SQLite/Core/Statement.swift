@@ -62,9 +62,11 @@ public final class Statement {
     // https://sqlite.org/c3ref/bind_parameter_count.html
     /// The number of parameters the statement expects.
     ///
-    /// `bind(_:)` with a list of values traps when the list has a different
-    /// length, so a caller that takes SQL and bindings from data it does not
-    /// control can compare the two first.
+    /// `bind(_:)` with a non-empty list of values traps when the list has a
+    /// different length, so a caller that takes SQL and bindings from data it
+    /// does not control can compare the two first. An empty list neither traps
+    /// nor binds: the statement keeps the values bound before, and a parameter
+    /// that was never bound is NULL.
     public var parameterCount: Int {
         Int(sqlite3_bind_parameter_count(handle))
     }

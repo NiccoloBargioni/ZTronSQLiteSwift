@@ -31,9 +31,10 @@ public struct RowValue: Expressible, Sendable {
     }
 
     /// The row value as a parenthesized, comma-separated list of its
-    /// elements.
+    /// elements. An element that is a query is written as a subquery, in
+    /// parentheses of its own.
     public var expression: Expression<Void> {
-        "".wrap(columns)
+        "".wrap(columns.map(operand))
     }
 }
 
@@ -53,7 +54,7 @@ extension RowValue {
     ///
     /// - Returns: An expression checking the row value against the subquery
     ///   with the `IN` operator.
-    public func `in`(_ query: QueryType) -> Expression<Bool> {
+    public func `in`(_ query: QueryType) -> Expression<Bool?> {
         "IN".infix(self, "".wrap(query) as Expression<Void>)
     }
 
@@ -68,7 +69,7 @@ extension RowValue {
     ///
     /// - Returns: An expression checking the row value against the rows with
     ///   the `IN` operator. It is false when `rows` is empty.
-    public func `in`(_ rows: [RowValue]) -> Expression<Bool> {
+    public func `in`(_ rows: [RowValue]) -> Expression<Bool?> {
         guard !rows.isEmpty else {
             return "IN".infix(self, Expression<Void>(literal: "()"))
         }
@@ -96,7 +97,7 @@ extension RowValue {
     ///
     /// - Returns: An expression comparing the row values with the `=`
     ///   operator.
-    public static func == (lhs: RowValue, rhs: RowValue) -> Expression<Bool> {
+    public static func == (lhs: RowValue, rhs: RowValue) -> Expression<Bool?> {
         "=".infix(lhs, rhs)
     }
 
@@ -115,7 +116,7 @@ extension RowValue {
     ///
     /// - Returns: An expression comparing the row value and the subquery with
     ///   the `=` operator.
-    public static func == (lhs: RowValue, rhs: QueryType) -> Expression<Bool> {
+    public static func == (lhs: RowValue, rhs: QueryType) -> Expression<Bool?> {
         "=".infix(lhs, "".wrap(rhs) as Expression<Void>)
     }
 

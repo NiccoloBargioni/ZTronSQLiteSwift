@@ -78,16 +78,51 @@ extension Expressible {
     // naïve compiler for statements that can’t be bound, e.g., CREATE TABLE
     func asSQL() -> String {
         let expressed = expression
-        return expressed.template.reduce(("", 0)) { memo, character in
-            let (template, index) = memo
+        let scalars = Array(expressed.template.unicodeScalars)
+        var sql = String.UnicodeScalarView()
+        var binding = 0
+        var position = 0
 
-            if character == "?" {
-                precondition(index < expressed.bindings.count, "not enough bindings for expression")
-                return (template + transcode(expressed.bindings[index]), index + 1)
-            } else {
-                return (template + String(character), index)
+        // Copies scalars up to and including the first one for which `isEnd` holds.
+        func copy(through isEnd: (Int) -> Bool) {
+            while position < scalars.count {
+                sql.append(scalars[position])
+                position += 1
+                if isEnd(position - 1) { return }
             }
-        }.0
+        }
+
+        // A "?" is a parameter only as a token of its own: not inside a quoted name, a string
+        // literal or a comment. https://www.sqlite.org/lang_expr.html#varparam
+        while position < scalars.count {
+            let scalar = scalars[position]
+            let next = position + 1 < scalars.count ? scalars[position + 1] : nil
+            switch scalar {
+            case "'", "\"", "`", "[":
+                // A doubled quote closes the text and opens it again, which needs no special case.
+                let closing: Unicode.Scalar = scalar == "[" ? "]" : scalar
+                sql.append(scalar)
+                position += 1
+                copy { scalars[$0] == closing }
+            case "-" where next == "-":
+                copy { scalars[$0] == "\n" }
+            case "/" where next == "*":
+                // `start` keeps "/*/" from ending the comment it has just opened.
+                let start = position + 2
+                sql.append(contentsOf: [scalar, "*"])
+                position = start
+                copy { $0 > start && scalars[$0] == "/" && scalars[$0 - 1] == "*" }
+            case "?":
+                precondition(binding < expressed.bindings.count, "not enough bindings for expression")
+                sql.append(contentsOf: transcode(expressed.bindings[binding]).unicodeScalars)
+                binding += 1
+                position += 1
+            default:
+                sql.append(scalar)
+                position += 1
+            }
+        }
+        return String(sql)
     }
 }
 
